@@ -89,8 +89,8 @@ def snapshot(sha: str, ref: str, run_id: str, correlator: str) -> dict:
     if not manifests:
         raise SystemExit("no lockfiles found")
     return {"version": 0, "sha": sha, "ref": ref, "job": {"correlator": correlator, "id": str(run_id)},
-            "detector": {"name": "m0nitor-lockfile-snapshot", "version": "1",
-                         "url": "https://github.com/agit8or1/m0nitor/blob/main/scripts/dep_snapshot.py"},
+            "detector": {"name": "Darpan-lockfile-snapshot", "version": "1",
+                         "url": "https://github.com/dr1320/Darpan/blob/main/scripts/dep_snapshot.py"},
             "scanned": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "manifests": manifests}
 
 

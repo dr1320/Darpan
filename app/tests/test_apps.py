@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from netmon import apps as A
+from darpan import apps as A
 
 
 @pytest.fixture(autouse=True)
@@ -113,7 +113,7 @@ def test_confirmed_not_seen_and_dismissed(cfg, conn):
 
 
 def test_members_follow_identity(cfg, conn):
-    from netmon import identity as I
+    from darpan import identity as I
     s = cfg.sites[0]["id"]
     I.observe(conn, s, time.time() - 100, ip="10.40.0.10", mac="02:00:00:00:00:10", source="test")
     aid = A.create(conn, cfg, s, "Moving", "10.40.0.10", "u")
@@ -140,30 +140,30 @@ def test_impact_and_graph(cfg, conn):
 def test_pages_roles_and_actions(monkeypatch):
     from test_incidents import ANALYSTPW
     from test_web import ADMINPW, VIEWPW, client, sid, web
-    from netmon import apps_views
+    from darpan import apps_views
     monkeypatch.setattr(apps_views, "ch", AppCH(INTERNAL, EXTERNAL))
     v, an, ad = client("viewer1", VIEWPW), client("analyst1", ANALYSTPW), client("admin", ADMINPW)
     site = web.cfg.sites[0]["id"]
-    p = v.get("/netmon/apps").text
+    p = v.get("/darpan/apps").text
     assert "lack of traffic does not prove a dependency" in p and "Analysts and admins create applications" in p
-    assert v.post("/netmon/apps/new", data={"site": site, "name": "X", "members": "10.40.0.10", "csrf": web.csrf_token(sid(v))}).status_code == 403
+    assert v.post("/darpan/apps/new", data={"site": site, "name": "X", "members": "10.40.0.10", "csrf": web.csrf_token(sid(v))}).status_code == 403
     tok = web.csrf_token(sid(an))
-    assert an.post("/netmon/apps/new", data={"site": site, "name": "Mail", "csrf": "bad"}).status_code in (400, 403)
-    r = an.post("/netmon/apps/new", data={"site": site, "name": "Mail", "members": "10.40.0.10 10.40.0.11", "critical": "1", "csrf": tok},
+    assert an.post("/darpan/apps/new", data={"site": site, "name": "Mail", "csrf": "bad"}).status_code in (400, 403)
+    r = an.post("/darpan/apps/new", data={"site": site, "name": "Mail", "members": "10.40.0.10 10.40.0.11", "critical": "1", "csrf": tok},
                 follow_redirects=False)
     assert r.status_code == 303
-    aid = int(r.headers["location"].split("/netmon/apps/")[1].split("?")[0])
-    assert an.post("/netmon/apps/new", data={"site": site, "name": "Bad", "members": "8.8.8.8", "csrf": tok}).status_code == 400
-    page = v.get(f"/netmon/apps/{aid}?graph=1").text
+    aid = int(r.headers["location"].split("/darpan/apps/")[1].split("?")[0])
+    assert an.post("/darpan/apps/new", data={"site": site, "name": "Bad", "members": "8.8.8.8", "csrf": tok}).status_code == 400
+    page = v.get(f"/darpan/apps/{aid}?graph=1").text
     assert "Dependencies" in page and "Example Transit" in page and "class='depgraph'" in page and "Confirm" not in page
-    page = an.get(f"/netmon/apps/{aid}").text
+    page = an.get(f"/darpan/apps/{aid}").text
     assert "Confirm" in page and "Not a dependency" in page
-    assert an.post(f"/netmon/apps/{aid}/deps", data={"dkey": "int:out:10.40.0.50:tcp/1433", "status": "confirmed", "csrf": tok},
+    assert an.post(f"/darpan/apps/{aid}/deps", data={"dkey": "int:out:10.40.0.50:tcp/1433", "status": "confirmed", "csrf": tok},
                    follow_redirects=False).status_code == 303
-    page = v.get(f"/netmon/apps/{aid}").text
+    page = v.get(f"/darpan/apps/{aid}").text
     assert "lack of traffic does not prove the dependency is gone" in page and "1</b> confirmed but not seen" in page
-    assert v.get("/netmon/apps?device=10.40.0.20").status_code == 200
-    assert an.post(f"/netmon/apps/{aid}/members", data={"ip": "1.1.1.1", "csrf": tok}).status_code == 400
-    assert v.get("/netmon/apps/99999").status_code == 404
-    assert ad.post(f"/netmon/apps/{aid}/delete", data={"csrf": web.csrf_token(sid(ad))}, follow_redirects=False).status_code == 303
+    assert v.get("/darpan/apps?device=10.40.0.20").status_code == 200
+    assert an.post(f"/darpan/apps/{aid}/members", data={"ip": "1.1.1.1", "csrf": tok}).status_code == 400
+    assert v.get("/darpan/apps/99999").status_code == 404
+    assert ad.post(f"/darpan/apps/{aid}/delete", data={"csrf": web.csrf_token(sid(ad))}, follow_redirects=False).status_code == 303
     assert web.conn.execute("SELECT count(*) FROM app_members WHERE app_id=?", (aid,)).fetchone()[0] == 0

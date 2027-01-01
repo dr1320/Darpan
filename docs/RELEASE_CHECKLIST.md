@@ -1,6 +1,6 @@
 # Release checklist
 
-Every change to m0nitor is a release (`vMAJOR.MINOR`, see [CONTRIBUTING.md](../CONTRIBUTING.md)). A release is
+Every change to Darpan is a release (`vMAJOR.MINOR`, see [CONTRIBUTING.md](../CONTRIBUTING.md)). A release is
 published only by the maintainers, after the pull request is merged. Standards:
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md).
 
@@ -25,7 +25,7 @@ are enforced on existing code; new work may not increase the existing debt.
 
 Before merge (pull request):
 
-- [ ] Version bumped in `app/netmon/__init__.py` and `app/docker-compose.yml`, changelog section added
+- [ ] Version bumped in `app/darpan/__init__.py` and `app/docker-compose.yml`, changelog section added
       (`tests/test_version.py`).
 - [ ] Roadmap updated and `python3 scripts/dev_status.py` run (`--check` passes).
 - [ ] Tests added for new behaviour; security fixes include a regression test.
@@ -43,4 +43,4 @@ After merge (maintainers):
       version.
 - [ ] GitHub release created from the tag, with the changelog section as notes.
 - [ ] SBOM artifacts of the merge commit's `security` run kept with the release record (90-day artifact retention).
-- [ ] Deployment, where one exists, verified on the running version (`/netmon/healthz` reports it).
+- [ ] Deployment, where one exists, verified on the running version (`/darpan/healthz` reports it).

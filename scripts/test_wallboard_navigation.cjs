@@ -12,19 +12,19 @@ test("a wallboard selection must resolve to a numeric ID on the server list", as
     getElementById: (id) => ({ wb: board, wbsel: selector })[id],
   };
   global.window = { addEventListener };
-  global.location = { href: "/netmon/wallboards/1" };
+  global.location = { href: "/darpan/wallboards/1" };
   global.NM = {
     el: (_, attrs) => attrs,
     get: async () => ({ id: 1, boards: [{ id: 1 }, { id: 7 }, { id: 0 }, { id: "8" }] }),
   };
-  require("../app/netmon/static/wallboard.js");
+  require("../app/darpan/static/wallboard.js");
   await handlers.DOMContentLoaded();
   for (const value of ["", "0", "8", "9", "07", "7?other", "../7"]) {
     selector.value = value;
     handlers.change();
-    assert.equal(location.href, "/netmon/wallboards/1");
+    assert.equal(location.href, "/darpan/wallboards/1");
   }
   selector.value = "7";
   handlers.change();
-  assert.equal(location.href, "/netmon/wallboards/7");
+  assert.equal(location.href, "/darpan/wallboards/7");
 });

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from netmon import segments as S
+from darpan import segments as S
 
 
 def _setup(conn, site="site-a"):
@@ -53,7 +53,7 @@ def test_verdicts(conn):
 
 
 def test_schedule_limits_a_rule(conn):
-    from netmon.baselines import parse_schedule
+    from darpan.baselines import parse_schedule
     g = {n: S.save_group(conn, "site-a", n, c, "normal", "admin") for n, c in (("Backup", "10.40.0.0/28"), ("NAS", "10.40.0.16/28"))}
     S.save_policy(conn, "site-a", g["Backup"], g["NAS"], "allow", "*", parse_schedule([str(i) for i in range(7)], "01:00", "05:00"), "admin")
     S.save_policy(conn, "site-a", g["Backup"], g["NAS"], "none", "*", None, "admin")
@@ -80,7 +80,7 @@ class SegCH:
 
     def query(self, sql, params):
         self.sql.append((sql, params))
-        if "netmon.fw_events" in sql:
+        if "darpan.fw_events" in sql:
             if self.blocks is None:
                 raise RuntimeError("no firewall log")
             return self.blocks
@@ -110,7 +110,7 @@ def test_matrix_is_honest_and_excludes_the_firewall(cfg, conn):
 
 
 def test_detector_raises_findings_and_precise_exception_hides_one(cfg, conn):
-    from netmon.detect import Detector
+    from darpan.detect import Detector
     _setup(conn)
     d = Detector(cfg, SegCH(ROWS), conn)
     d.site = dict(cfg.sites[0], exporter_ip="10.40.0.1")
@@ -130,26 +130,26 @@ def test_detector_raises_findings_and_precise_exception_hides_one(cfg, conn):
 
 def test_page_roles_and_actions(monkeypatch):
     from test_web import ADMINPW, VIEWPW, client, sid, web
-    from netmon import segments_views
+    from darpan import segments_views
     monkeypatch.setattr(segments_views, "ch", SegCH(ROWS, blocks=[]))
     v, ad = client("viewer1", VIEWPW), client("admin", ADMINPW)
     for x in web.conn.execute("SELECT id FROM seg_groups").fetchall():
         web.conn.execute("DELETE FROM seg_groups WHERE id=?", (x[0],))
     web.conn.commit()
-    p = v.get("/netmon/segments").text
+    p = v.get("/darpan/segments").text
     assert "Define groups of addresses" in p and "Admins define groups" in p and "never means “blocked”" in p
     tok = web.csrf_token(sid(ad))
-    assert v.post("/netmon/segments/groups", data={"site": "site-a", "name": "x", "cidrs": "10.40.0.0/25", "csrf": web.csrf_token(sid(v))}).status_code == 403
+    assert v.post("/darpan/segments/groups", data={"site": "site-a", "name": "x", "cidrs": "10.40.0.0/25", "csrf": web.csrf_token(sid(v))}).status_code == 403
     for name, cidrs in (("Users", "10.40.0.0/25"), ("Servers", "10.40.0.128/26")):
-        assert ad.post("/netmon/segments/groups", data={"site": "site-a", "name": name, "cidrs": cidrs, "sensitivity": "normal", "csrf": tok},
+        assert ad.post("/darpan/segments/groups", data={"site": "site-a", "name": name, "cidrs": cidrs, "sensitivity": "normal", "csrf": tok},
                        follow_redirects=False).status_code == 303
     ids = {r["name"]: r["id"] for r in web.conn.execute("SELECT id, name FROM seg_groups WHERE site='site-a'")}
-    assert ad.post("/netmon/segments/rules", data={"site": "site-a", "src": ids["Users"], "dst": ids["Servers"], "expect": "allow",
+    assert ad.post("/darpan/segments/rules", data={"site": "site-a", "src": ids["Users"], "dst": ids["Servers"], "expect": "allow",
                                                    "services": "tcp/443", "csrf": tok}, follow_redirects=False).status_code == 303
-    assert ad.post("/netmon/segments/rules", data={"site": "site-a", "src": 0, "dst": 0, "expect": "none", "csrf": tok}).status_code == 400
-    page = v.get("/netmon/segments").text
+    assert ad.post("/darpan/segments/rules", data={"site": "site-a", "src": 0, "dst": 0, "expect": "none", "csrf": tok}).status_code == 400
+    page = v.get("/darpan/segments").text
     assert "Communication matrix" in page and "7 unexpected" in page and "Users → Servers: communication expected on tcp/443" in page
-    cell = v.get(f"/netmon/segments?cell={ids['Users']}:{ids['Servers']}").text
+    cell = v.get(f"/darpan/segments?cell={ids['Users']}:{ids['Servers']}").text
     assert "unexpected traffic" in cell and "View records" in cell
-    assert ad.post("/netmon/segments/template", data={"site": "site-a", "key": "mgmt", "csrf": tok}, follow_redirects=False).status_code == 303
+    assert ad.post("/darpan/segments/template", data={"site": "site-a", "key": "mgmt", "csrf": tok}, follow_redirects=False).status_code == 303
     assert web.conn.execute("SELECT count(*) FROM audit WHERE action LIKE 'segment_%'").fetchone()[0] >= 4

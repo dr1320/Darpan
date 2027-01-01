@@ -1,6 +1,6 @@
 import pytest
 
-from netmon.block import BlockError, validate_target
+from darpan.block import BlockError, validate_target
 
 
 @pytest.mark.parametrize("addr", ["10.40.0.5", "10.0.0.161", "203.0.113.180", "198.51.100.0/24",

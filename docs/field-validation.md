@@ -46,7 +46,7 @@ a temporary second flow destination.
    - "interfaces seen" matches the configured WAN/LAN names (a mismatch is named on the page);
    - record the four states and the quality rows.
 4. **Export check** (loss, duplicates, clock): add `MONITOR:2056/udp` as a *second* flow destination for 5 minutes and run
-   `docker exec app-netmon-app-1 python -m netmon.flowdiag --listen 0.0.0.0:2056 --seconds 300 --record`. Record
+   `docker exec app-darpan-app-1 python -m darpan.flowdiag --listen 0.0.0.0:2056 --seconds 300 --record`. Record
    protocol and version, templates, sampling, sequence gaps, duplicates and clock drift. Then remove the destination.
 5. **Guided NAT validation** (same page): two hosts you operate behind the shared NAT, one destination you are authorised
    to upload to. Run the four steps shown on the page and evaluate. Expected: A and B at high/medium; the simultaneous

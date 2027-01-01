@@ -62,13 +62,13 @@ jobs:
         with:
           persist-credentials: false
       - name: build test image
-        run: docker build --build-arg DEV=1 -t netmon-app:test app
-      # coverage.py measures line + branch coverage of the netmon package; JUnit XML gives the pass/fail/skip counts.
+        run: docker build --build-arg DEV=1 -t darpan-app:test app
+      # coverage.py measures line + branch coverage of the darpan package; JUnit XML gives the pass/fail/skip counts.
       - name: pytest with coverage (synthetic fixtures only)
         run: |
           mkdir -p out && chmod 777 out
-          docker run --rm --network none -v "$PWD/out:/out" netmon-app:test sh -c '
-            python -m coverage run --branch --source=netmon --data-file=/tmp/.coverage \
+          docker run --rm --network none -v "$PWD/out:/out" darpan-app:test sh -c '
+            python -m coverage run --branch --source=darpan --data-file=/tmp/.coverage \
               -m pytest -q -p no:cacheprovider -rw --junitxml=/out/junit.xml tests; s=$?
             python -m coverage json --data-file=/tmp/.coverage -q -o /out/coverage.json; exit $s'
       # Fails when tests failed, results are missing (reported as NOT RUN, never as passing) or coverage is below the
@@ -95,5 +95,5 @@ jobs:
           docker network create --internal natsc
           docker run -d --name nat-ch --network natsc -e CLICKHOUSE_SKIP_USER_SETUP=1 "$CH"
           for _ in $(seq 60); do docker exec nat-ch clickhouse-client -q "SELECT 1" >/dev/null 2>&1 && break; sleep 1; done
-          docker run --rm --network natsc -e NETMON_TEST_CH_URL=http://nat-ch:8123/ netmon-app:test \
+          docker run --rm --network natsc -e DARPAN_TEST_CH_URL=http://nat-ch:8123/ darpan-app:test \
             python -m pytest -q -p no:cacheprovider -rs tests/test_nat_scenarios.py tests/test_dedup.py

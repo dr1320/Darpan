@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from netmon.flowdiag import DecodeError, Tracker, decode
+from darpan.flowdiag import DecodeError, Tracker, decode
 
 NOW = 1793448000
 

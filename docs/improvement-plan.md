@@ -138,7 +138,7 @@ devices**. WAN/VPN quality is under Settings → Status, with a summary on the O
 - **What changed:**
   - `hunt.py` and `hunt_views.py`; schema v9 adds `indicator_lists`, `indicators`, `hunt_runs` and `hunt_matches`.
   - Indicator parsing: plain or CSV, defanged forms, URLs; private addresses and wide ranges refused.
-  - Lists: manual lists, and HTTPS feeds (admin, size-limited, scheduled, none by default). The first time netmon sees
+  - Lists: manual lists, and HTTPS feeds (admin, size-limited, scheduled, none by default). The first time darpan sees
     an indicator is kept, and indicators dropped from a feed become inactive.
   - Hunts are deduplicated across lists and run in the background, one at a time, in daily chunks with progress,
     cancel, a 10-minute cap and indicator limits. Sources: flows on raw IPv6 columns in both directions, the DNS log
@@ -203,7 +203,7 @@ devices**. WAN/VPN quality is under Settings → Status, with a summary on the O
     - internal conversations with a member on either side; the client is inferred from ports;
     - internet dependencies from reply records, grouped by AS and service, with a count of remote addresses.
     The other side is labelled with its application when it belongs to one.
-  - Each dependency shows records, bytes, last seen, and when netmon first saw it (remembered beyond the period).
+  - Each dependency shows records, bytes, last seen, and when darpan first saw it (remembered beyond the period).
     Confidence is the share of days, or 4-hour periods for 24 hours, in which it was seen.
   - "New" means first seen in the last 24 hours; this is not applied to an application created less than a day ago.
   - Statuses: observed, confirmed or dismissed. A confirmed dependency that was not seen is listed with the reminder
@@ -281,12 +281,12 @@ devices**. WAN/VPN quality is under Settings → Status, with a summary on the O
       the other probes were fine", with the real WAN utilization at 0% of capacity.
     - The report took 0.05 s and the page 0.2 s. The staging probes were removed afterwards.
 - **Limits:**
-  - The vantage point is the netmon server only; there are no probes from the firewall, as that would need API
+  - The vantage point is the darpan server only; there are no probes from the firewall, as that would need API
     privileges or agents.
   - Firewall-side gateway monitoring (dpinger) is used only through its log events.
   - Utilization comes from flow records, which may be sampled; SNMP counters would be more exact.
   - A provider's first hop must be entered by the admin.
-  - The IPv6 probes need IPv6 connectivity on the netmon host.
+  - The IPv6 probes need IPv6 connectivity on the darpan host.
 
 ### Phase 9 — Plain-English search (v1.49)
 
@@ -360,7 +360,7 @@ devices**. WAN/VPN quality is under Settings → Status, with a summary on the O
 - **What changed:**
   - `dtest.py` and `dtest_views.py`; no schema change. The last replay result is kept in `state`.
   - Isolation (`SyntheticCH`):
-    - every `flows*` / `netmon.*_events` reference in a rule's SQL is rewritten to a CTE built with `values()`,
+    - every `flows*` / `darpan.*_events` reference in a rule's SQL is rewritten to a CTE built with `values()`,
       typed and with escaped literals;
     - comments are stripped, string literals ignored, and matching is case-insensitive;
     - any other table or table function (`system.*`, `url()`, unknown tables) raises `Isolated`;
@@ -395,7 +395,7 @@ devices**. WAN/VPN quality is under Settings → Status, with a summary on the O
     - rewriting (CTE merge, lowercase, aggregated tables, empty event tables, comments, string literals) and
       refusals (system tables, unknown tables, a table function, database-qualified flows, joins to other tables);
     - an injection-style value stays one escaped literal;
-    - every query the scenario rules actually send is rewritten (no `FROM flows`, no `netmon.`);
+    - every query the scenario rules actually send is rewritten (no `FROM flows`, no `darpan.`);
     - the sandbox never records and has no notifier;
     - scenario record shapes (window, country, interfaces, NAT address, regular intervals);
     - expected vs actual:

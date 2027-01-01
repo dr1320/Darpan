@@ -1,6 +1,6 @@
-# m0nitor (netmon) configuration — EXAMPLE with documentation/private addresses only.
+# Darpan (darpan) configuration — EXAMPLE with documentation/private addresses only.
 # Copy to app/config.yaml and edit. Secrets never go here: they are files under secrets/ (see .env.example).
-brand: m0nitor                 # product name shown in the header and page titles
+brand: Darpan                 # product name shown in the header and page titles
 clickhouse_url: http://clickhouse:8123
 akvorado_url: https://10.40.0.161/
 
@@ -109,7 +109,7 @@ users:
 opnsense:
   base_url: https://10.40.0.1
   tls_server_name: fw.example.net     # name on the firewall's TLS certificate (verified)
-  block_alias: netmon_block
+  block_alias: darpan_block
   key_file: /run/secrets/opnsense_block.key   # "key:secret"; absent => blocking disabled
   # Never blockable, in addition to internal_nets and public_nets.
   protected: [1.1.1.1, 1.0.0.1, 8.8.8.8, 8.8.4.4, 4.2.2.3, 203.0.113.177]

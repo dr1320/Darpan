@@ -1,4 +1,4 @@
-"""Abuse list (netmon/abuse.py, abuse_views.py): what qualifies, what is held back, overrides, expiry, the feed token,
+"""Abuse list (darpan/abuse.py, abuse_views.py): what qualifies, what is held back, overrides, expiry, the feed token,
 roles, CSRF and output escaping. Synthetic data only: documentation and private addresses."""
 import ipaddress
 import json
@@ -8,9 +8,9 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from netmon import abuse as A
-from netmon import auth, web
-from netmon import abuse_views as V
+from darpan import abuse as A
+from darpan import auth, web
+from darpan import abuse_views as V
 
 DOC = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
 SCANNER, TWO_WAY, FINDING, LOCAL, OUR_DEST = "198.51.100.7", "198.51.100.8", "203.0.113.9", "10.40.0.20", "203.0.113.50"
@@ -23,7 +23,7 @@ class FakeCH:
 
     def query(self, sql, params=None):
         self.sql.append((sql, params))
-        assert "netmon.fw_events" in sql and "FROM flows" in sql            # one query: scans and two-way traffic together
+        assert "darpan.fw_events" in sql and "FROM flows" in sql            # one query: scans and two-way traffic together
         return [{**r, "two_way": int(r["s"] in self.tw)} for r in self.scans]
 
 
@@ -207,9 +207,9 @@ def test_feed_token_hashed_constant_time_and_revocable(conn):
 
 
 def test_access_log_redacts_feed_token():
-    rec = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d', ("1.2.3.4", "GET", "/netmon/feed/abuse/SECRETtok?x=1", "1.1", 200), None)
+    rec = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d', ("1.2.3.4", "GET", "/darpan/feed/abuse/SECRETtok?x=1", "1.1", 200), None)
     V._RedactFeedToken().filter(rec)
-    assert "SECRETtok" not in rec.getMessage() and "/netmon/feed/abuse/<redacted>?x=1" in rec.getMessage()
+    assert "SECRETtok" not in rec.getMessage() and "/darpan/feed/abuse/<redacted>?x=1" in rec.getMessage()
 
 
 # ---- web: roles, CSRF, escaping, export, feed -------------------------------------------------------------------------
@@ -221,7 +221,7 @@ web.conn.commit()
 
 def login(user):
     c = TestClient(web.app, base_url="https://testserver")
-    r = c.post("/login", data={"username": user, "password": PW, "next": "/netmon/abuse"}, follow_redirects=False)
+    r = c.post("/login", data={"username": user, "password": PW, "next": "/darpan/abuse"}, follow_redirects=False)
     assert r.status_code == 303, r.text
     return c, web.csrf_token(auth._th(c.cookies.get(auth.SESSION_COOKIE)))
 
@@ -246,108 +246,108 @@ def seeded():
 
 
 def test_page_requires_login_and_viewer_sees_list_without_controls(seeded):
-    assert TestClient(web.app, base_url="https://testserver").get("/netmon/abuse", follow_redirects=False).status_code == 303
+    assert TestClient(web.app, base_url="https://testserver").get("/darpan/abuse", follow_redirects=False).status_code == 303
     v, _ = login("ab_viewer")
-    r = v.get("/netmon/abuse")
+    r = v.get("/darpan/abuse")
     assert r.status_code == 200 and SCANNER in r.text and TWO_WAY not in r.text       # held back is its own view
     assert "firewall blocked 40 inbound connection attempts" in r.text and "Added" in r.text
-    assert "/netmon/abuse/override" not in r.text and "Feeds for firewalls" not in r.text
-    assert TWO_WAY in v.get("/netmon/abuse?state=held_back").text
+    assert "/darpan/abuse/override" not in r.text and "Feeds for firewalls" not in r.text
+    assert TWO_WAY in v.get("/darpan/abuse?state=held_back").text
 
 
 def test_viewer_cannot_change_and_csrf_enforced(seeded):
     v, vtok = login("ab_viewer")
-    assert v.post("/netmon/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": vtok}).status_code == 403
-    assert v.post("/netmon/abuse/feed", data={"csrf": vtok}).status_code == 403
+    assert v.post("/darpan/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": vtok}).status_code == 403
+    assert v.post("/darpan/abuse/feed", data={"csrf": vtok}).status_code == 403
     a, _ = login("ab_analyst")
-    assert a.post("/netmon/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": "bad"}).status_code == 403
-    assert a.post("/netmon/abuse/settings", data={"csrf": "bad"}).status_code == 403
+    assert a.post("/darpan/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": "bad"}).status_code == 403
+    assert a.post("/darpan/abuse/settings", data={"csrf": "bad"}).status_code == 403
 
 
 def test_analyst_override_is_audited_and_escaped(seeded):
     a, tok = login("ab_analyst")
-    r = a.post("/netmon/abuse/override", data={"target": "198.51.100.0/24", "action": "exclude", "note": EVIL, "csrf": tok}, follow_redirects=False)
+    r = a.post("/darpan/abuse/override", data={"target": "198.51.100.0/24", "action": "exclude", "note": EVIL, "csrf": tok}, follow_redirects=False)
     assert r.status_code == 303
     assert web.conn.execute("SELECT 1 FROM audit WHERE action='abuse_override' AND detail LIKE '%198.51.100.0/24%'").fetchone()
-    page = a.get("/netmon/abuse?state=excluded").text
+    page = a.get("/darpan/abuse?state=excluded").text
     assert SCANNER in page and EVIL not in page and "&lt;script&gt;" in page
-    bad = a.post("/netmon/abuse/override", data={"target": "not an ip", "action": "exclude", "csrf": tok}, follow_redirects=False)
-    assert bad.headers["location"] == "/netmon/abuse?msg=bad_target"
+    bad = a.post("/darpan/abuse/override", data={"target": "not an ip", "action": "exclude", "csrf": tok}, follow_redirects=False)
+    assert bad.headers["location"] == "/darpan/abuse?msg=bad_target"
     assert "Not an address or range." in a.get(bad.headers["location"]).text
-    assert EVIL not in a.get("/netmon/abuse?msg=" + EVIL).text                 # only fixed messages are shown
-    page = a.get("/netmon/abuse", params={"q": "198.51.100." + EVIL, "state": EVIL}).text
+    assert EVIL not in a.get("/darpan/abuse?msg=" + EVIL).text                 # only fixed messages are shown
+    page = a.get("/darpan/abuse", params={"q": "198.51.100." + EVIL, "state": EVIL}).text
     kept = "".join(c for c in ("198.51.100." + EVIL).lower() if c in "0123456789abcdef:.")
     assert "<script>alert" not in page and f"value='{kept}'" in page          # search keeps address characters only
 
 
 def test_exports_escape_formulas_and_list_only_listed(seeded):
     v, _ = login("ab_viewer")
-    csv_text = v.get("/netmon/abuse/export.csv").text
+    csv_text = v.get("/darpan/abuse/export.csv").text
     assert SCANNER in csv_text and "=1+2" not in csv_text
     head, row = csv_text.splitlines()[:2]
     assert "added_at" in head and ",why," in head and "Z firewall blocked 40 inbound connection attempts" in row
     assert V._csv_cell("=HYPERLINK(1)") == "'=HYPERLINK(1)" and V._csv_cell("-5") == "'-5" and V._csv_cell(SCANNER) == SCANNER
-    txt = v.get("/netmon/abuse/export.txt").text
+    txt = v.get("/darpan/abuse/export.txt").text
     assert SCANNER in txt and TWO_WAY not in txt
 
 
 def test_feed_token_shown_once_and_required(seeded):
     anon = TestClient(web.app, base_url="https://testserver")
-    assert anon.get("/netmon/feed/abuse/guess").status_code == 404                 # no feed configured
+    assert anon.get("/darpan/feed/abuse/guess").status_code == 404                 # no feed configured
     adm, tok = login("ab_admin")
-    r = adm.post("/netmon/abuse/feed", data={"csrf": tok})
+    r = adm.post("/darpan/abuse/feed", data={"csrf": tok})
     assert r.status_code == 200 and "shown only once" in r.text
-    feed_tok = r.text.split("/netmon/feed/abuse/")[1].split("<")[0].split("/")[0]
-    assert anon.get("/netmon/feed/abuse/wrong").status_code == 404
-    body = anon.get(f"/netmon/feed/abuse/{feed_tok}")
+    feed_tok = r.text.split("/darpan/feed/abuse/")[1].split("<")[0].split("/")[0]
+    assert anon.get("/darpan/feed/abuse/wrong").status_code == 404
+    body = anon.get(f"/darpan/feed/abuse/{feed_tok}")
     assert body.status_code == 200 and body.text.splitlines() == [SCANNER] and body.headers["cache-control"] == "no-store"
-    assert feed_tok not in adm.get("/netmon/abuse").text                             # not shown again
-    adm.post("/netmon/abuse/feed/revoke", data={"csrf": tok})
+    assert feed_tok not in adm.get("/darpan/abuse").text                             # not shown again
+    adm.post("/darpan/abuse/feed/revoke", data={"csrf": tok})
     V._feed_cache["t"] = 0
-    assert anon.get(f"/netmon/feed/abuse/{feed_tok}").status_code == 404
+    assert anon.get(f"/darpan/feed/abuse/{feed_tok}").status_code == 404
 
 
 def test_restricted_user_cannot_change_shared_list(seeded):
     web.conn.execute("INSERT OR REPLACE INTO users(username,pw_hash,role,created_at) VALUES (?,?,?,?)", ("ab_limited", auth.hash_pw(PW), "analyst", time.time()))
-    from netmon import access
+    from darpan import access
     access.store_sites(web.conn, "ab_limited", ["site-a"])     # limited to some firewalls, even if that is all of them today
     c, tok = login("ab_limited")
-    assert c.post("/netmon/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": tok}).status_code == 403
+    assert c.post("/darpan/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": tok}).status_code == 403
 
 
 def test_security_page_links_the_abuse_list_and_feed_sits_above_the_table(seeded):
     """v1.82: the list was only a sub-tab and its feed card sat below thousands of rows."""
-    from netmon import core
+    from darpan import core
     core.set_state(web.conn, A.STATUS, {"ok": True, "at": time.time(), "seconds": 1.0, "scans": 2, "held_back": 1,
                                          "findings": 0, "expired": 0, "listed": 1234})
     adm, _ = login("ab_admin")
-    sec = adm.get("/netmon/security").text
-    assert "href='/netmon/abuse'><div class='k'>Abuse list</div>" in sec and "1,234 listed" in sec and "firewall feed off" in sec
-    page = adm.get("/netmon/abuse").text
+    sec = adm.get("/darpan/security").text
+    assert "href='/darpan/abuse'><div class='k'>Abuse list</div>" in sec and "1,234 listed" in sec and "firewall feed off" in sec
+    page = adm.get("/darpan/abuse").text
     assert page.index("Feeds for firewalls") < page.index("Find an address")
     web.conn.execute("INSERT OR REPLACE INTO users(username,pw_hash,role,created_at) VALUES (?,?,?,?)", ("ab_lim_v", auth.hash_pw(PW), "viewer", time.time()))
-    from netmon import access
+    from darpan import access
     access.store_sites(web.conn, "ab_lim_v", ["site-a"])
     c, _ = login("ab_lim_v")
-    sec = c.get("/netmon/security").text
+    sec = c.get("/darpan/security").text
     assert "Abuse list" in sec and "1,234" not in sec                  # the count spans every firewall
 
 
 def test_abuse_list_is_in_the_settings_menu(seeded):
     """v1.83: the user looked for the list under Settings."""
     adm, _ = login("ab_admin")
-    assert "<a href='/netmon/abuse' class=''>Abuse list &amp; feed</a>" in adm.get("/netmon/about").text   # any page with the Settings menu
+    assert "<a href='/darpan/abuse' class=''>Abuse list &amp; feed</a>" in adm.get("/darpan/about").text   # any page with the Settings menu
 
 
 def test_every_entry_says_who_added_it(seeded):
     """v1.84: entries from this app's own detection say so; a hand-listed address names the user who listed it."""
     a, tok = login("ab_analyst")
-    a.post("/netmon/abuse/override", data={"target": TWO_WAY, "action": "include", "note": "seen attacking", "csrf": tok})
-    page = a.get("/netmon/abuse").text
+    a.post("/darpan/abuse/override", data={"target": TWO_WAY, "action": "include", "note": "seen attacking", "csrf": tok})
+    page = a.get("/darpan/abuse").text
     assert f"by {web.BRAND} (automatic)" in page and "by ab_analyst (manual)" in page
     rows = {r["address"]: r for r in A.entries(web.conn)}
     assert rows[SCANNER]["added_by"] == "" and rows[TWO_WAY]["added_by"] == "ab_analyst"
-    csv_text = a.get("/netmon/abuse/export.csv").text
+    csv_text = a.get("/darpan/abuse/export.csv").text
     head = csv_text.splitlines()[0].split(",")
     assert head[3:5] == ["added_at", "added_by"]
     assert f",{web.BRAND} (automatic)," in csv_text and ",ab_analyst (manual)," in csv_text
@@ -374,21 +374,21 @@ def test_high_threat_feed_lists_only_high_inbound_attackers_at_once(seeded, monk
     high_alert(old, when=time.time() - 40 * 86400)                      # older than the expiry window
     assert A.high_threats(web.conn, web.cfg) == [hi]
     adm, tok = login("ab_admin")
-    r = adm.post("/netmon/abuse/feed", data={"csrf": tok})
-    feed_tok = r.text.split("/netmon/feed/abuse/")[1].split("<")[0].split("/")[0]
-    assert f"/netmon/feed/abuse/{feed_tok}/high" in r.text and "Set up OPNsense" in r.text
+    r = adm.post("/darpan/abuse/feed", data={"csrf": tok})
+    feed_tok = r.text.split("/darpan/feed/abuse/")[1].split("<")[0].split("/")[0]
+    assert f"/darpan/feed/abuse/{feed_tok}/high" in r.text and "Set up OPNsense" in r.text
     anon = TestClient(web.app, base_url="https://testserver")
     V._high_cache["t"] = 0
-    body = anon.get(f"/netmon/feed/abuse/{feed_tok}/high")
+    body = anon.get(f"/darpan/feed/abuse/{feed_tok}/high")
     assert body.status_code == 200 and body.text.splitlines() == [hi] and body.headers["cache-control"] == "no-store"
-    assert anon.get("/netmon/feed/abuse/wrong/high").status_code == 404
+    assert anon.get("/darpan/feed/abuse/wrong/high").status_code == 404
     assert A.get_state(web.conn, "abuse:feed:last:high", {})[0]
     # never-list override wins; medium threshold widens it
-    adm.post("/netmon/abuse/override", data={"target": hi, "action": "exclude", "csrf": tok})
+    adm.post("/darpan/abuse/override", data={"target": hi, "action": "exclude", "csrf": tok})
     assert A.high_threats(web.conn, web.cfg) == []
-    adm.post("/netmon/abuse/settings", data={"csrf": tok, "enabled": "1", "scans": "1", "findings": "1", "high_min_severity": "medium"})
+    adm.post("/darpan/abuse/settings", data={"csrf": tok, "enabled": "1", "scans": "1", "findings": "1", "high_min_severity": "medium"})
     assert A.settings(web.conn)["high_min_severity"] == "medium"
-    adm.post("/netmon/abuse/settings", data={"csrf": tok, "enabled": "1", "scans": "1", "findings": "1", "high_min_severity": "bogus"})
+    adm.post("/darpan/abuse/settings", data={"csrf": tok, "enabled": "1", "scans": "1", "findings": "1", "high_min_severity": "bogus"})
     assert A.settings(web.conn)["high_min_severity"] == "medium"        # only the fixed choices
     A.save_settings(web.conn, {"high_min_severity": "high"}, "t")
     web.conn.execute("DELETE FROM alerts")
@@ -397,9 +397,9 @@ def test_high_threat_feed_lists_only_high_inbound_attackers_at_once(seeded, monk
 
 def test_access_log_keeps_high_suffix_but_redacts_token():
     rec = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
-                            ("1.2.3.4", "GET", "/netmon/feed/abuse/SECRETTOKEN/high", "1.1", 200), None)
+                            ("1.2.3.4", "GET", "/darpan/feed/abuse/SECRETTOKEN/high", "1.1", 200), None)
     V._RedactFeedToken().filter(rec)
-    assert "SECRETTOKEN" not in str(rec.args) and "/netmon/feed/abuse/<redacted>/high" in rec.args
+    assert "SECRETTOKEN" not in str(rec.args) and "/darpan/feed/abuse/<redacted>/high" in rec.args
 
 
 def test_ca_certificate_shown_only_when_it_is_a_certificate(seeded, tmp_path, monkeypatch):
@@ -412,6 +412,6 @@ def test_ca_certificate_shown_only_when_it_is_a_certificate(seeded, tmp_path, mo
     got, fp = V._ca_pem()
     assert got.startswith("-----BEGIN CERTIFICATE-----") and len(fp.split(":")) == 32
     adm, _ = login("ab_admin")
-    assert adm.get("/netmon/abuse/ca.crt").text.startswith("-----BEGIN CERTIFICATE-----")
+    assert adm.get("/darpan/abuse/ca.crt").text.startswith("-----BEGIN CERTIFICATE-----")
     f.write_text(pem + "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n")   # a key copied by mistake
-    assert V._ca_pem() == ("", "") and adm.get("/netmon/abuse/ca.crt").status_code == 404
+    assert V._ca_pem() == ("", "") and adm.get("/darpan/abuse/ca.crt").status_code == 404

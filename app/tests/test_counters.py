@@ -1,4 +1,4 @@
-from netmon.counters import rates
+from darpan.counters import rates
 
 
 def test_rates_gaps_on_reset_and_missing_samples():

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Code-quality metrics with a ratchet baseline (standard library only).
 
-Measures the production code (app/netmon, scripts, bench, the Python host helpers):
+Measures the production code (app/darpan, scripts, bench, the Python host helpers):
 
 - cyclomatic complexity and length of every function (McCabe-style count of decision points),
 - module size in lines,
@@ -37,9 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "docs" / "quality-baseline.json"
-PY_DIRS = ("app/netmon", "scripts", "bench")
-PY_FILES = ("host/netmon-apply-sites", "host/netmon-hostinfo")
-STATIC = "app/netmon/static"
+PY_DIRS = ("app/darpan", "scripts", "bench")
+PY_FILES = ("host/darpan-apply-sites", "host/darpan-hostinfo")
+STATIC = "app/darpan/static"
 VENDORED = {"d3.min.js", "topojson-client.min.js"}
 
 COMPLEXITY_LIMIT = 15

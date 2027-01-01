@@ -1,5 +1,5 @@
 """Parser tests with synthetic lines in the formats OPNsense 26.7.7 emits (no production data)."""
-from netmon.logingest import parse_line
+from darpan.logingest import parse_line
 
 site = lambda ip: "site-a" if ip == "10.40.0.1" else ip  # noqa: E731
 
@@ -49,7 +49,7 @@ def test_other_and_garbage():
 
 
 def test_suricata_classic_dropped_when_eve_present():
-    from netmon.logingest import Ingest
+    from darpan.logingest import Ingest
     ing = Ingest.__new__(Ingest)
     ing.eve_seen = {}
     eve = ('1793290000 10.40.0.1 <33>1 2026-10-29T16:00:00Z fw suricata 9 - - {"timestamp":"2026-10-29T16:00:00Z","flow_id":7,'

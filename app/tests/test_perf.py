@@ -1,7 +1,7 @@
 """Query caching for long ranges: window rounding, cache lifetime and background warm-up (fake ClickHouse)."""
-import netmon.web  # noqa: F401  (netmon.views needs netmon.web loaded first)
-from netmon import views, web
-from netmon.dash import PRESETS, QUANTUM
+import darpan.web  # noqa: F401  (darpan.views needs darpan.web loaded first)
+from darpan import views, web
+from darpan.dash import PRESETS, QUANTUM
 
 
 class CountingCH:
@@ -27,7 +27,7 @@ def test_window_bound_queries_live_as_long_as_the_window(monkeypatch):
     web.dash._cache.clear()
     sc = web.dash.scope(site="all", range_key="7d")
     t = [1000.0]
-    monkeypatch.setattr("netmon.dash.time.time", lambda: t[0])
+    monkeypatch.setattr("darpan.dash.time.time", lambda: t[0])
     sql = "SELECT count() FROM flows WHERE TimeReceived >= toDateTime({t0:UInt32}) AND TimeReceived < toDateTime({t1:UInt32})"
     web.dash.q(sc, sql)
     t[0] += 250                       # default ttl is 10 s, but the 7-day window is valid for 300 s
@@ -95,7 +95,7 @@ def test_cached_results_are_not_modified_by_requests(monkeypatch):
 
 def test_slow_reverse_dns_does_not_hold_list_pages(monkeypatch):
     import time
-    from netmon import rdns
+    from darpan import rdns
 
     def slow(name, qtype, server, timeout=4.0):
         time.sleep(1.5)
@@ -116,7 +116,7 @@ def test_slow_reverse_dns_does_not_hold_list_pages(monkeypatch):
 
 def test_block_stats_rolling_window_never_waits_and_history_is_exact():
     import time
-    from netmon.geoblocks import Blocks
+    from darpan.geoblocks import Blocks
 
     class CH:
         def __init__(self):
@@ -144,7 +144,7 @@ def test_block_stats_rolling_window_never_waits_and_history_is_exact():
 
 def test_block_stats_custom_windows_do_not_grow_memory():
     import time
-    from netmon.geoblocks import Blocks
+    from darpan.geoblocks import Blocks
 
     class CH:
         def query(self, sql, params=None):

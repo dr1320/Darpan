@@ -1,13 +1,15 @@
-m0nitor
+Darpan
 Licensed under the MIT License (see LICENSE), except where a file or directory below says otherwise.
+
+Darpan is based on m0nitor, https://github.com/agit8or1/m0nitor, (c) 2026 m0nitor maintainers - MIT License.
 
 This repository bundles or adapts the following third-party material:
 
-app/netmon/static/d3.min.js            D3 v7.9.0, (c) 2010-2023 Mike Bostock - ISC License
-app/netmon/static/topojson-client.min.js  topojson-client v3.1.0, (c) 2019 Mike Bostock - ISC License
-app/netmon/static/countries-110m.json  world-atlas 2.0.2 (Mike Bostock) - ISC License; geometry derived from
+app/darpan/static/d3.min.js            D3 v7.9.0, (c) 2010-2023 Mike Bostock - ISC License
+app/darpan/static/topojson-client.min.js  topojson-client v3.1.0, (c) 2019 Mike Bostock - ISC License
+app/darpan/static/countries-110m.json  world-atlas 2.0.2 (Mike Bostock) - ISC License; geometry derived from
                                        Natural Earth 1:110m Admin 0 countries (public domain)
-app/netmon/static/countries-meta.json  derived from world-countries 5.1.0 (mledoze/countries) - Open Database License
+app/darpan/static/countries-meta.json  derived from world-countries 5.1.0 (mledoze/countries) - Open Database License
                                        (ODbL) 1.0; names, ISO codes and centroids. Changes: reduced to code, numeric id,
                                        name and lat/lon. The derived database is offered under ODbL 1.0.
 akvorado/config/*                      adapted from Akvorado's example configuration - GNU AGPL v3.0

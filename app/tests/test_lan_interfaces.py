@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from netmon.core import apply_sites, expand_flow_sql, flow_predicates, lan_ifs, normalize_site, put_setting
+from darpan.core import apply_sites, expand_flow_sql, flow_predicates, lan_ifs, normalize_site, put_setting
 
 
 def test_lan_ifs_legacy_and_list():
@@ -46,7 +46,7 @@ def _form(**kw):
 
 
 def test_form_saves_several_lan_interfaces():
-    from netmon import admin
+    from darpan import admin
     s = admin.build_site(_form())
     assert s["lan_ifs"] == ["vmx5", "vmx8", "vmx1_vlan5", "vmx1_vlan6"] and s["lan_if"] == "vmx5"
     assert s["ifindexes"]["4"]["name"] == "vmx3" and s["ifindexes"]["7"]["description"] == "Main LAN"
@@ -57,14 +57,14 @@ def test_form_saves_several_lan_interfaces():
 
 
 def test_edit_drops_removed_lan_ifindexes():
-    from netmon import admin
+    from darpan import admin
     prev = admin.build_site(_form())
     s = admin.build_site(_form(lan_ifs="vmx5 7\nvmx1_vlan5 17"), prev)
     assert {v["name"] for v in s["ifindexes"].values()} == {"vmx3", "vmx5", "vmx1_vlan5"}
 
 
 def test_pre_168_single_lan_form_still_accepted():
-    from netmon import admin
+    from darpan import admin
     s = admin.build_site({k: v for k, v in _form(lan_if="igb1", lan_idx="2").items() if k != "lan_ifs"})
     assert s["lan_ifs"] == ["igb1"] and s["ifindexes"]["2"]["description"] == "LAN"
 
@@ -79,13 +79,13 @@ def test_pre_168_single_lan_form_still_accepted():
     ("vmx5 99999", "1-65535"),
 ])
 def test_lan_list_validation(lans, msg):
-    from netmon import admin
+    from darpan import admin
     with pytest.raises(ValueError, match=msg):
         admin.build_site(_form(lan_ifs=lans))
 
 
 def test_capture_vendor_ignores_lan_list():
-    from netmon import admin
+    from darpan import admin
     s = admin.build_site(_form(vendor="pfsense", internal_nets="10.31.0.0/24", wan_idx=""))
     assert s["lan_ifs"] == [] and s["lan_if"] == ""
 
@@ -101,7 +101,7 @@ class CH:
 
 
 def test_lan_candidates_mark_configured():
-    from netmon import admin
+    from darpan import admin
     site = {"flow_mode": "routed", "exporter": "fw-a", "wan_if": "vmx3", "lan_ifs": ["vmx5"]}
     ch = CH([{"name": "vmx8", "flows": 73512, "hosts": 3}, {"name": "vmx5", "flows": 10, "hosts": 1},
              {"name": "bad name;", "flows": 1, "hosts": 1}])
@@ -112,7 +112,7 @@ def test_lan_candidates_mark_configured():
 
 
 def test_lan_side_firewall_blocks_use_every_lan(cfg, conn):
-    from netmon.detect import Detector
+    from darpan.detect import Detector
     site = {**cfg.sites[0], "lan_ifs": ["vmx5", "vmx8"]}
     put_setting(conn, "sites:db", [site], "t")
     apply_sites(cfg, conn)
@@ -125,7 +125,7 @@ def test_lan_side_firewall_blocks_use_every_lan(cfg, conn):
 
 
 def test_firewall_params_list_every_lan(cfg, conn):
-    from netmon import admin
+    from darpan import admin
     site = {**cfg.sites[0], "lan_ifs": ["vmx5", "vmx8"]}
     put_setting(conn, "sites:db", [site], "t")
     apply_sites(cfg, conn)
@@ -136,7 +136,7 @@ def test_firewall_params_list_every_lan(cfg, conn):
 
 
 def test_empty_connections_explain_unlisted_interface(cfg):
-    from netmon.dash import Dash
+    from darpan.dash import Dash
     ch = CH([{"exp": cfg.sites[0]["exporter"], "i": "vmx8", "n": 73512}])
     d = Dash(cfg, ch)
     sc = d.scope(host="10.40.0.100", range_key="24h")

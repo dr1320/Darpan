@@ -9,7 +9,7 @@ Run the second command only in a private terminal after the app starts. The seed
 prints the password to logs. Restarting the seed job restricts existing secret files to their owner
 without changing their contents. Earlier logs may still contain the original demo password.
 
-What it runs: its own ClickHouse and SQLite (separate volumes, project name `m0nitor-demo`), a one-shot `seed`
+What it runs: its own ClickHouse and SQLite (separate volumes, project name `darpan-demo`), a one-shot `seed`
 that creates the schema and four days of history, a `feeder` that appends one minute of traffic every minute, and
 the app with `demo/config.yaml` (no API key, no SNMP, no AI key; Akvorado collector metrics marked not configured).
 

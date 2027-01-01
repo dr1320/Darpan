@@ -1,4 +1,4 @@
-<h1 align="center">m0nitor</h1>
+<h1 align="center">Darpan</h1>
 
 <p align="center">
   <b>Self-hosted traffic and security monitoring for firewalls, routers and switches — verified on OPNsense, with parsers for 20+ vendors.</b><br>
@@ -6,25 +6,25 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Build and tests" src="https://github.com/agit8or1/m0nitor/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/security.yml?query=branch%3Amain"><img alt="Security scanning" src="https://github.com/agit8or1/m0nitor/actions/workflows/security.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/codeql.yml?query=branch%3Amain"><img alt="CodeQL" src="https://github.com/agit8or1/m0nitor/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/quality.yml?query=branch%3Amain"><img alt="Code quality" src="https://github.com/agit8or1/m0nitor/actions/workflows/quality.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/weekly-audit.yml"><img alt="Weekly audit" src="https://github.com/agit8or1/m0nitor/actions/workflows/weekly-audit.yml/badge.svg"></a>
+  <a href="https://github.com/dr1320/Darpan/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Build and tests" src="https://github.com/dr1320/Darpan/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/dr1320/Darpan/actions/workflows/security.yml?query=branch%3Amain"><img alt="Security scanning" src="https://github.com/dr1320/Darpan/actions/workflows/security.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/dr1320/Darpan/actions/workflows/codeql.yml?query=branch%3Amain"><img alt="CodeQL" src="https://github.com/dr1320/Darpan/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/dr1320/Darpan/actions/workflows/quality.yml?query=branch%3Amain"><img alt="Code quality" src="https://github.com/dr1320/Darpan/actions/workflows/quality.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/dr1320/Darpan/actions/workflows/weekly-audit.yml"><img alt="Weekly audit" src="https://github.com/dr1320/Darpan/actions/workflows/weekly-audit.yml/badge.svg"></a>
   <br>
-  <a href="https://github.com/agit8or1/m0nitor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/agit8or1/m0nitor?sort=semver"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/agit8or1/m0nitor"></a>
+  <a href="https://github.com/dr1320/Darpan/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/dr1320/Darpan?sort=semver"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dr1320/Darpan"></a>
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview-light.png" alt="m0nitor overview: bandwidth cards, world traffic map with security finding markers, and the security activity panel" width="900">
+  <img src="docs/screenshots/overview-light.png" alt="Darpan overview: bandwidth cards, world traffic map with security finding markers, and the security activity panel" width="900">
 </p>
 
-Devices only **send** telemetry — NetFlow v5/v9, IPFIX, sFlow, remote syslog and optional SNMP. m0nitor never sits in
+Devices only **send** telemetry — NetFlow v5/v9, IPFIX, sFlow, remote syslog and optional SNMP. Darpan never sits in
 the forwarding path: if it stops, your traffic is unaffected.
 
-> **Pre-release.** m0nitor runs in production on the maintainer's network, but there is no installer yet and
+> **Pre-release.** Darpan runs in production on the maintainer's network, but there is no installer yet and
 > interfaces may change between versions. See the [roadmap](docs/ROADMAP.md) and [changelog](CHANGELOG.md).
 
 ## Development status
@@ -38,7 +38,7 @@ the forwarding path: if it stops, your traffic is unaffected.
   <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%, with progress by category" width="880">
 </picture></a>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.13, as of 2026-12-28). 41 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.14, as of 2026-12-28). 41 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
 
 Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only.
 
@@ -80,7 +80,7 @@ Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic 
   failed-login findings), each with when it was added and dated reasons; addresses that also have normal two-way
   traffic are held back. Review, CSV export, and a token-protected plain-text feed for firewall aliases.
   → [Abuse list](docs/abuse-list.md)
-- **Optional, off by default** — approval-gated blocking through netmon's own firewall alias (an admin confirms each block; this is not two-person
+- **Optional, off by default** — approval-gated blocking through darpan's own firewall alias (an admin confirms each block; this is not two-person
   approval), auto-response into a second alias (it can create its own aliases and block rules) with a dry-run
   mode, preview-first AI analysis with pseudonymized evidence, and notifications (email, SMS, webhook, Slack, Teams,
   Discord, ntfy, Pushover).
@@ -116,7 +116,7 @@ All screenshots come from the isolated [demo](docs/demo.md): synthetic data and 
 **Try the demo** — no firewall needed. It runs on an isolated Docker network with synthetic traffic:
 
 ```sh
-git clone https://github.com/agit8or1/m0nitor.git && cd m0nitor
+git clone https://github.com/dr1320/Darpan.git && cd Darpan
 docker compose -f demo/docker-compose.yml -f demo/view.yml up -d --build
 docker compose -f demo/docker-compose.yml exec -T app cat /run/demo/admin_password
 # open http://127.0.0.1:8099 and sign in as admin
@@ -139,7 +139,7 @@ Per-protocol details, firmware notes and test coverage: [docs/vendors.md](docs/v
 
 ## Security & Code Quality
 
-Security, reliability and code quality are ongoing priorities throughout m0nitor's development. Multiple layers of
+Security, reliability and code quality are ongoing priorities throughout Darpan's development. Multiple layers of
 automated testing, code analysis and routine security reviews help identify potential vulnerabilities, improve
 performance and keep the software reliable.
 
@@ -167,12 +167,12 @@ performance and keep the software reliable.
 
 We believe in transparency, continuous improvement and responsible vulnerability disclosure. No software can be
 guaranteed free of vulnerabilities, but we are committed to continually improving the security, reliability and
-quality of m0nitor. If you discover a potential security concern, please follow the [Security Policy](SECURITY.md) to
-[report it privately](https://github.com/agit8or1/m0nitor/security/advisories/new).
+quality of Darpan. If you discover a potential security concern, please follow the [Security Policy](SECURITY.md) to
+[report it privately](https://github.com/dr1320/Darpan/security/advisories/new).
 
 [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Engineering standards](docs/ENGINEERING_STANDARDS.md) ·
 [Testing and quality metrics](docs/TESTING.md) · [Automated checks](docs/security-scanning.md) ·
-[Release checklist](docs/RELEASE_CHECKLIST.md) · [Live results](https://github.com/agit8or1/m0nitor/actions)
+[Release checklist](docs/RELEASE_CHECKLIST.md) · [Live results](https://github.com/dr1320/Darpan/actions)
 
 ## Architecture
 
@@ -180,7 +180,7 @@ quality of m0nitor. If you discover a potential security concern, please follow 
 flowchart LR
   FW["Firewalls, routers, switches<br>any vendor"] -- "NetFlow v5/v9 · IPFIX · sFlow" --> AK["Akvorado<br>inlet → Kafka → outlet"]
   AK --> CH[("ClickHouse")]
-  FW -- "syslog (5514)" --> RS["rsyslog"] --> APP["m0nitor app<br>FastAPI · vendor parsers · detector"]
+  FW -- "syslog (5514)" --> RS["rsyslog"] --> APP["Darpan app<br>FastAPI · vendor parsers · detector"]
   APP -- "SNMP / HTTPS API (read; own alias only)" --> FW
   APP -- "read-only queries" --> CH
   APP --> DB[("SQLite<br>settings, findings")]
@@ -188,7 +188,7 @@ flowchart LR
 ```
 
 Requirements: a Linux VM (4 vCPU, 8 GB RAM, SSD) with Docker Engine and the compose plugin. Components: Akvorado and
-ClickHouse (flows), the m0nitor app (Python 3.12, FastAPI), rsyslog and Caddy. Details and trust boundaries:
+ClickHouse (flows), the Darpan app (Python 3.12, FastAPI), rsyslog and Caddy. Details and trust boundaries:
 [docs/architecture.md](docs/architecture.md).
 
 ## Sizing
@@ -211,7 +211,7 @@ installation needs. See [hardware sizing](docs/hardware-sizing.md), [capacity pl
 |---|---|
 | [Demo](docs/demo.md) · [Install, upgrade, backup, rollback](docs/install.md) · [Configuration](docs/configuration.md) | getting started |
 | [Devices](docs/devices.md) · [Vendor compatibility](docs/vendor-compatibility.md) · [Protocols per vendor](docs/vendors.md) · [OPNsense / pfSense setup](docs/opnsense-setup.md) · [Blocking](docs/BLOCKING.md) · [Firewall API permissions](docs/opnsense-permissions.md) · [GeoIP](docs/geoip.md) | device side |
-| [Investigation](docs/investigation.md) · [Maps](docs/maps.md) · [Findings and alerting](docs/alerting.md) · [NAT attribution](docs/nat-attribution.md) · [Threat intel](docs/threat-intel.md) · [Abuse list](docs/abuse-list.md) | using m0nitor |
+| [Investigation](docs/investigation.md) · [Maps](docs/maps.md) · [Findings and alerting](docs/alerting.md) · [NAT attribution](docs/nat-attribution.md) · [Threat intel](docs/threat-intel.md) · [Abuse list](docs/abuse-list.md) | using Darpan |
 | [Hardware sizing](docs/hardware-sizing.md) · [Capacity planning](docs/capacity-planning.md) · [Firewall resource requirements](docs/firewall-resource-requirements.md) · [Benchmarks](docs/performance-benchmarks.md) | sizing |
 | [Architecture](docs/architecture.md) · [API and storage](docs/api.md) · [Security and privacy](docs/privacy-hardening.md) | internals |
 | [Engineering standards](docs/ENGINEERING_STANDARDS.md) · [Testing and quality metrics](docs/TESTING.md) · [Automated checks](docs/security-scanning.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) | engineering |
@@ -220,7 +220,7 @@ installation needs. See [hardware sizing](docs/hardware-sizing.md), [capacity pl
 ## Repository layout
 
 ```
-app/                 FastAPI application (Python package "netmon"), static UI, tests with synthetic fixtures
+app/                 FastAPI application (Python package "darpan"), static UI, tests with synthetic fixtures
 akvorado/            overlay for an upstream Akvorado release (config/ and docker-compose-local.yml)
 caddy/               TLS front end
 host/                root-side helpers: site/ACL renderer, encrypted backup, optional mirror port; systemd units
@@ -236,8 +236,8 @@ Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md). Tests run
 external service:
 
 ```sh
-docker build --build-arg DEV=1 -t netmon-app:test app
-docker run --rm --network none netmon-app:test python -m pytest -q -p no:cacheprovider tests
+docker build --build-arg DEV=1 -t darpan-app:test app
+docker run --rm --network none darpan-app:test python -m pytest -q -p no:cacheprovider tests
 ```
 
 Report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Every change follows the
@@ -251,6 +251,6 @@ map shapes: Natural Earth.
 
 ## Security assurance
 
-[![Security checks](https://github.com/agit8or1/m0nitor/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/agit8or1/m0nitor/actions/workflows/security.yml) [![Source security evidence](https://github.com/agit8or1/m0nitor/actions/workflows/msz-source-evidence.yml/badge.svg?branch=main)](https://github.com/agit8or1/m0nitor/actions/workflows/msz-source-evidence.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/agit8or1/m0nitor/badge)](https://scorecard.dev/viewer/?uri=github.com/agit8or1/m0nitor)
+[![Security checks](https://github.com/dr1320/Darpan/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/dr1320/Darpan/actions/workflows/security.yml) [![Source security evidence](https://github.com/dr1320/Darpan/actions/workflows/msz-source-evidence.yml/badge.svg?branch=main)](https://github.com/dr1320/Darpan/actions/workflows/msz-source-evidence.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dr1320/Darpan/badge)](https://scorecard.dev/viewer/?uri=github.com/dr1320/Darpan)
 
-See the [secure development standard](SECURITY-ASSURANCE.md), [vulnerability disclosure policy](SECURITY.md), and [CI evidence](https://github.com/agit8or1/m0nitor/actions). Workflow badges report actual runs, not a guarantee of security or certification. Source SBOMs and attestations apply to their identified source snapshot, not separate release binaries.
+See the [secure development standard](SECURITY-ASSURANCE.md), [vulnerability disclosure policy](SECURITY.md), and [CI evidence](https://github.com/dr1320/Darpan/actions). Workflow badges report actual runs, not a guarantee of security or certification. Source SBOMs and attestations apply to their identified source snapshot, not separate release binaries.

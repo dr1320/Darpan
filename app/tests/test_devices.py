@@ -1,8 +1,8 @@
 """Settings -> Devices: onboarding validation, ownership rules, capability display and RBAC (synthetic data)."""
 import json
 
-from netmon import devices, web
-from netmon.core import get_setting
+from darpan import devices, web
+from darpan.core import get_setting
 from urllib.parse import unquote
 
 from test_web import ADMINPW, VIEWPW, client, sid
@@ -17,32 +17,32 @@ def post(c, url, data):
 
 def test_add_view_edit_delete_device_and_host_export():
     a = client("admin", ADMINPW)
-    r = post(a, "/netmon/settings/devices/add", BASE)
-    assert r.status_code == 303 and "/netmon/settings/devices/fgt-a" in r.headers["location"], r.text
+    r = post(a, "/darpan/settings/devices/add", BASE)
+    assert r.status_code == 303 and "/darpan/settings/devices/fgt-a" in r.headers["location"], r.text
     d = devices.device(web.cfg, "fgt-a")
     assert d and d["site"] == "site-a" and d["flows"] == ["netflow_v9"] and not d["primary"]
     assert devices.sender_map(web.cfg)["192.0.2.10"]["id"] == "fgt-a"
-    from netmon.admin import HOST_JSON
+    from darpan.admin import HOST_JSON
     host = json.load(open(HOST_JSON))
     assert {"id": "fgt-a", "site": "site-a", "exporter_ip": "192.0.2.10", "syslog_source": "192.0.2.10", "sflow": False} in host["devices"]
-    page = a.get("/netmon/settings/devices/fgt-a").text
+    page = a.get("/darpan/settings/devices/fgt-a").text
     assert "Fortinet FortiGate" in page and "PARTIAL" in page and "config log syslogd setting" in page
     assert "Enforcement (blocking)" in page and "not implemented for this vendor" in page
-    lst = a.get("/netmon/settings/devices").text
+    lst = a.get("/darpan/settings/devices").text
     assert "Branch FortiGate" in lst and "site firewall" in lst
-    api = a.get("/netmon/api/devices").json()
+    api = a.get("/darpan/api/devices").json()
     fg = next(x for x in api if x["id"] == "fgt-a")
     syslog = next(p for p in fg["protocols"] if p["protocol"] == "Syslog")
     assert syslog["configured"] and syslog["active"] is not True        # nothing arrived: never shown as working
-    r = post(a, "/netmon/settings/devices/fgt-a", {**BASE, "name": "Renamed"})
+    r = post(a, "/darpan/settings/devices/fgt-a", {**BASE, "name": "Renamed"})
     assert r.status_code == 303 and devices.device(web.cfg, "fgt-a")["name"] == "Renamed"
-    r = post(a, "/netmon/settings/devices/fgt-a/delete", {})
+    r = post(a, "/darpan/settings/devices/fgt-a/delete", {})
     assert r.status_code == 303 and devices.device(web.cfg, "fgt-a") is None
 
 
 def test_validation_rules():
     a = client("admin", ADMINPW)
-    post(a, "/netmon/settings/devices/add", BASE)
+    post(a, "/darpan/settings/devices/add", BASE)
     cases = [({**BASE, "did": "dup-sender"}, "already belongs to"),                       # one sender, one device
              ({**BASE, "did": "x1", "exporter_ip": "192.0.2.11", "syslog_source": "", "flow_netflow_v9": "", "flow_netflow_v5": "1"}, "does not offer"),
              ({**BASE, "did": "x2", "exporter_ip": "", "syslog_source": "", "flow_netflow_v9": ""}, "flow source IP, a syslog source IP"),
@@ -52,38 +52,38 @@ def test_validation_rules():
              ({**BASE, "did": "x5", "exporter_ip": "192.0.2.13", "syslog_source": "", "snmp_host": "192.0.2.13", "snmp_version": "v3",
                "snmp_ifs": "wan=1", "snmp_user": "mon", "snmp_auth_pass": "short", "snmp_priv_pass": "short"}, "8+ characters")]
     for form, err in cases:
-        r = post(a, "/netmon/settings/devices/add", form)
+        r = post(a, "/darpan/settings/devices/add", form)
         assert r.status_code == 303 and "Not%20saved" in r.headers["location"], form
         assert unquote(r.headers["location"]).find(err) > 0, (err, r.headers["location"])
-    post(a, "/netmon/settings/devices/fgt-a/delete", {})
+    post(a, "/darpan/settings/devices/fgt-a/delete", {})
 
 
 def test_snmpv3_credentials_stored_as_secret_not_in_settings():
     a = client("admin", ADMINPW)
     form = {**BASE, "did": "sw-v3", "vendor": "aruba", "exporter_ip": "192.0.2.31", "syslog_source": "", "flow_netflow_v9": "",
             "flow_sflow": "1", "snmp_host": "192.0.2.31", "snmp_version": "v3", "snmp_ifs": "uplink=49",
-            "snmp_user": "m0nitor", "snmp_auth_pass": "auth-passphrase-1", "snmp_priv_pass": "priv-passphrase-2"}
-    r = post(a, "/netmon/settings/devices/add", form)
+            "snmp_user": "darpan", "snmp_auth_pass": "auth-passphrase-1", "snmp_priv_pass": "priv-passphrase-2"}
+    r = post(a, "/darpan/settings/devices/add", form)
     assert r.status_code == 303 and "Not" not in r.headers["location"], r.headers["location"]
     stored = json.dumps(get_setting(web.conn, devices.DEV_KEY))
     assert "auth-passphrase-1" not in stored and "priv-passphrase-2" not in stored and "v3_file" in stored
-    assert "auth-passphrase-1" not in a.get("/netmon/settings/devices/sw-v3").text
-    from netmon.counters import auth_args
+    assert "auth-passphrase-1" not in a.get("/darpan/settings/devices/sw-v3").text
+    from darpan.counters import auth_args
     args = auth_args(devices.device(web.cfg, "sw-v3")["snmp"])
     assert args[:4] == ["-v3", "-l", "authPriv", "-u"] and "auth-passphrase-1" in args
-    post(a, "/netmon/settings/devices/sw-v3/delete", {})
+    post(a, "/darpan/settings/devices/sw-v3/delete", {})
 
 
 def test_viewer_can_read_not_write():
     v = client("viewer1", VIEWPW)
-    assert v.get("/netmon/settings/devices").status_code == 200
-    assert "Add a device" not in v.get("/netmon/settings/devices").text
-    assert post(v, "/netmon/settings/devices/add", BASE).status_code == 403
+    assert v.get("/darpan/settings/devices").status_code == 200
+    assert "Add a device" not in v.get("/darpan/settings/devices").text
+    assert post(v, "/darpan/settings/devices/add", BASE).status_code == 403
     assert devices.device(web.cfg, "fgt-a") is None
 
 
 def test_site_firewall_of_other_vendor_cannot_enable_blocking():
-    from netmon.admin import build_site
+    from darpan.admin import build_site
     form = {"vendor": "panos", "sid": "pa", "name": "PA", "exporter_ip": "192.0.2.50", "wan_if": "eth1", "lan_if": "eth2",
             "wan_idx": "1", "lan_idx": "2", "block_url": "https://192.0.2.50"}
     try:
@@ -136,11 +136,11 @@ def test_log_activity_attributes_rows_without_device_to_site_firewall():
 
 def test_snmp_redirect_privacy():
     from unittest.mock import patch
-    from netmon import counters
+    from darpan import counters
 
     a = client("admin", ADMINPW)
     v = client("viewer1", VIEWPW)
-    path = "/netmon/settings/devices/site-a"
+    path = "/darpan/settings/devices/site-a"
     target = path + "/snmp-test"
     marker = "synthetic-private-snmp"
     fixture = {"id": "site-a", "snmp": {"host": "192.0.2.25"}}
@@ -160,11 +160,11 @@ def test_snmp_redirect_privacy():
 
 def test_device_redirect_rejects_invalid_ids():
     from unittest.mock import patch
-    from netmon import counters
+    from darpan import counters
 
     a = client("admin", ADMINPW)
     with patch.object(devices, "device", return_value={"id": "bad?id", "snmp": {"host": "192.0.2.25"}}), \
             patch.object(counters, "snmp_get") as read:
-        response = post(a, "/netmon/settings/devices/bad%3Fid/snmp-test", {})
+        response = post(a, "/darpan/settings/devices/bad%3Fid/snmp-test", {})
         assert response.status_code == 404 and "location" not in response.headers
         read.assert_not_called()

@@ -5,8 +5,8 @@ import time
 
 import pytest
 
-from netmon import logingest
-from netmon.core import get_state
+from darpan import logingest
+from darpan.core import get_state
 from test_ingest_retry import LINES, FlakyClickHouse, ingest, run_until
 
 

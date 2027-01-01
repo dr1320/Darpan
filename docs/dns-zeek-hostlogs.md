@@ -4,7 +4,7 @@
 |---|---|---|
 | Flow metadata (always) | DNS transport per host: which resolvers, DoT (853), possible DoH to public resolvers | nothing |
 | Unbound log-queries/replies | client, name, type, rcode (no answers) | firewall setting, syslog app `unbound` |
-| Zeek dns/conn/ssl/http/notice ([setup](zeek-sensor.md)) | answers + TTLs (enables DNS→connection correlation), LAN-to-LAN connections the mirror sees, TLS SNI (not content), cleartext HTTP request lines | a sensor on a mirror/TAP port, JSON logs mounted at `NETMON_ZEEK_DIR` |
+| Zeek dns/conn/ssl/http/notice ([setup](zeek-sensor.md)) | answers + TTLs (enables DNS→connection correlation), LAN-to-LAN connections the mirror sees, TLS SNI (not content), cleartext HTTP request lines | a sensor on a mirror/TAP port, JSON logs mounted at `DARPAN_ZEEK_DIR` |
 | Server auth logs via syslog | sshd/sudo/su events, OPNsense audit (config changes) | forward to the monitor's 5514 |
 
 DNS correlation confidence: **high** — the host's own query answered with the address, connection within the TTL,
@@ -16,9 +16,9 @@ No agents are deployed to other hosts by this project.
 
 ## Names for remote addresses (FQDN)
 
-Resolver logs carry names, not answers. With the query log arriving, m0nitor asks the same resolver for each A/AAAA
+Resolver logs carry names, not answers. With the query log arriving, Darpan asks the same resolver for each A/AAAA
 name a host looked up. By default that's the firewall that sends the log; set another resolver per firewall under
-Settings → Firewalls & sites → DNS. It records the answers in `netmon.dns_resolved` (same retention as DNS events).
+Settings → Firewalls & sites → DNS. It records the answers in `darpan.dns_resolved` (same retention as DNS events).
 A caching resolver normally returns the answer the host got, so Connections and the server pages show the name under
 each remote address. Each name comes from one of two sources:
 

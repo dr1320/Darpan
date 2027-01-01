@@ -6,8 +6,8 @@ from test_web import VIEWPW, client, sid, web
 
 
 def test_quality_uses_only_supported_period_labels(monkeypatch):
-    from netmon import quality
-    from netmon import quality_views
+    from darpan import quality
+    from darpan import quality_views
 
     viewer = client("viewer1", VIEWPW)
     probe = quality.add(web.conn, "site-a", "icmp", "192.0.2.77", "Period fixture", "internet", "admin")
@@ -17,7 +17,7 @@ def test_quality_uses_only_supported_period_labels(monkeypatch):
         for rows in ([], [episode]):
             monkeypatch.setattr(quality_views.Q, "episode_report", lambda *args, result=rows: result)
             for period, label in (("24h", "24h"), ("7d", "7d"), ("<b>example</b>", "24h"), ("", "24h")):
-                response = viewer.get("/netmon/quality", params={"period": period, "site": "site-a"})
+                response = viewer.get("/darpan/quality", params={"period": period, "site": "site-a"})
                 assert response.status_code == 200
                 assert "<b>example</b>" not in response.text
                 assert f"Degraded periods ({label})" in response.text
@@ -28,19 +28,19 @@ def test_quality_uses_only_supported_period_labels(monkeypatch):
 
 
 def test_incident_status_and_preview_return_links(monkeypatch):
-    from netmon import search_views
+    from darpan import search_views
 
     viewer = client("viewer1", VIEWPW)
     question = """A 'quoted' "question" & <b>example</b>"""
-    incidents = viewer.get("/netmon/incidents", params={"status": question})
+    incidents = viewer.get("/darpan/incidents", params={"status": question})
     assert incidents.status_code == 200 and question not in incidents.text
     assert "status=active&amp;mine=1" in incidents.text
-    mine = viewer.get("/netmon/incidents", params={"status": "resolved", "mine": 1})
+    mine = viewer.get("/darpan/incidents", params={"status": "resolved", "mine": 1})
     assert "status=resolved'>Everyone" in mine.text
     monkeypatch.setattr(search_views, "_ai", lambda: SimpleNamespace(enabled=True))
     monkeypatch.setattr(search_views.N, "ai_preview", lambda ai, q: dict(
         limit=2, used_today=0, text=q, mapping={}, model="fixture", digest="example"))
-    preview = viewer.post("/netmon/search/ai/preview", data={"csrf": web.csrf_token(sid(viewer)), "q": question})
+    preview = viewer.post("/darpan/search/ai/preview", data={"csrf": web.csrf_token(sid(viewer)), "q": question})
     assert preview.status_code == 200 and "<b>example</b>" not in preview.text
     assert f'href="{search_views.PATH}?q={quote(question)}">Cancel' in preview.text
 
@@ -49,15 +49,15 @@ def test_search_link_round_trips_query_components():
     from urllib.parse import parse_qs, urlsplit
 
     text = """site/a & b="test" + #café"""
-    response = client("viewer1", VIEWPW).get("/netmon/search", params={"q": text})
+    response = client("viewer1", VIEWPW).get("/darpan/search", params={"q": text})
     assert response.status_code == 200
-    href = response.text.split('href="/netmon/search/flows?q=', 1)[1].split('"', 1)[0]
+    href = response.text.split('href="/darpan/search/flows?q=', 1)[1].split('"', 1)[0]
     assert href == quote(text, safe="")
     assert parse_qs(urlsplit("?q=" + href).query) == {"q": [text]}
 
 
 def test_rendered_ids_come_from_selected_records(monkeypatch):
-    from netmon import access, auth, search_views, wallboards
+    from darpan import access, auth, search_views, wallboards
     from test_web import ADMINPW, make_alert
 
     class PaddedId(int):
@@ -66,7 +66,7 @@ def test_rendered_ids_come_from_selected_records(monkeypatch):
             return "00" + str(int(self))
 
     admin = client("admin", ADMINPW)
-    req = SimpleNamespace(cookies=admin.cookies, headers={}, url=SimpleNamespace(path="/netmon/"))
+    req = SimpleNamespace(cookies=admin.cookies, headers={}, url=SimpleNamespace(path="/darpan/"))
     token = access.set_allowed(access.allowed())
     try:
         assert web.current(req)[1] == "admin" and req.cookies.get(auth.SESSION_COOKIE)
@@ -92,9 +92,9 @@ def test_rendered_ids_come_from_selected_records(monkeypatch):
             edit = wallboards.wallboard_edit(req, PaddedId(bid)).body.decode()
             finding = web.alert_view(req, PaddedId(aid)).body.decode()
             for action in ("approve", "reject"):
-                assert f'action="/netmon/search/saved/{saved}/{action}"' in review
-            assert f'data-id="{bid}"' in edit and f'href="/netmon/api/wallboards/{bid}/export"' in edit
-            assert f'data-aid="{aid}"' in finding and f'action="/netmon/alert/{aid}/status"' in finding
+                assert f'action="/darpan/search/saved/{saved}/{action}"' in review
+            assert f'data-id="{bid}"' in edit and f'href="/darpan/api/wallboards/{bid}/export"' in edit
+            assert f'data-aid="{aid}"' in finding and f'action="/darpan/alert/{aid}/status"' in finding
         finally:
             web.conn.execute("DELETE FROM saved_searches WHERE id=?", (saved,))
             web.conn.execute("DELETE FROM alerts WHERE id=?", (aid,))
@@ -104,7 +104,7 @@ def test_rendered_ids_come_from_selected_records(monkeypatch):
 
 
 def test_block_actions_use_selected_id_and_hide_site_errors():
-    from netmon import access
+    from darpan import access
     from test_web import ADMINPW
 
     class PaddedId(int):
@@ -112,7 +112,7 @@ def test_block_actions_use_selected_id_and_hide_site_errors():
             return "00" + str(int(self))
 
     admin = client("admin", ADMINPW)
-    req = SimpleNamespace(cookies=admin.cookies, headers={}, url=SimpleNamespace(path="/netmon/"))
+    req = SimpleNamespace(cookies=admin.cookies, headers={}, url=SimpleNamespace(path="/darpan/"))
     token = access.set_allowed(access.allowed())
     try:
         block = web.conn.execute(
@@ -123,8 +123,8 @@ def test_block_actions_use_selected_id_and_hide_site_errors():
             for status in ("pending", "applied"):
                 web.conn.execute("UPDATE blocks SET status=? WHERE id=?", (status, block))
                 body = web.block_view(req, PaddedId(block)).body.decode()
-                assert f'action="/netmon/block/{block}/remove"' in body
-                assert (f'action="/netmon/block/{block}/apply"' in body) == (status == "pending")
+                assert f'action="/darpan/block/{block}/remove"' in body
+                assert (f'action="/darpan/block/{block}/apply"' in body) == (status == "pending")
                 assert 'name="csrf"' in body
             web.conn.execute("UPDATE blocks SET site=? WHERE id=?", ("missing-fixture", block))
             error = web.block_view(req, PaddedId(block)).body.decode()
@@ -137,7 +137,7 @@ def test_block_actions_use_selected_id_and_hide_site_errors():
 
 
 def test_auto_response_distinguishes_unreadable_from_missing(monkeypatch):
-    from netmon import autoresp as view
+    from darpan import autoresp as view
 
     class Firewall:
         enabled, vendor = True, "OPNsense"
@@ -168,7 +168,7 @@ def test_auto_response_distinguishes_unreadable_from_missing(monkeypatch):
 
 def test_auto_response_errors_keep_progress_private(monkeypatch):
     import asyncio
-    from netmon import autoresp as view
+    from darpan import autoresp as view
 
     class Firewall:
         def setup(self, state):
@@ -204,7 +204,7 @@ def test_auto_response_errors_keep_progress_private(monkeypatch):
 
 
 def test_response_summary_omits_trigger_exceptions(monkeypatch):
-    from netmon import respond
+    from darpan import respond
 
     def unavailable(*args):
         raise RuntimeError("private query detail")
@@ -220,7 +220,7 @@ def test_response_summary_omits_trigger_exceptions(monkeypatch):
 
 def test_search_errors_hide_backend_details():
     from unittest.mock import patch
-    from netmon import search_views as view
+    from darpan import search_views as view
 
     viewer = client("viewer1", VIEWPW)
     marker = "synthetic-private-search-detail"
@@ -230,7 +230,7 @@ def test_search_errors_hide_backend_details():
             response = viewer.get(view.PATH, params=params)
         assert operation.called and response.status_code == 200
         assert marker not in response.text and "Check the filters" in response.text
-        assert 'action="/netmon/search/save"' not in response.text
+        assert 'action="/darpan/search/save"' not in response.text
     with patch.object(view.N, "run", side_effect=RuntimeError(marker)):
         body = viewer.get(view.PATH, params=params).text
     assert "could not be read" in body and "RuntimeError" not in body and marker not in body
@@ -240,20 +240,20 @@ def test_search_errors_hide_backend_details():
 
 def test_search_mutations_keep_errors_private():
     from unittest.mock import patch
-    from netmon import search_views as view
+    from darpan import search_views as view
 
     viewer = client("viewer1", VIEWPW)
     data = {"csrf": web.csrf_token(sid(viewer)), "q": "example"}
     marker = "synthetic-private-service-detail"
     with patch.object(view.N, "ai_interpret", side_effect=view.N.SpecError(marker)):
-        result = viewer.post("/netmon/search/ai/run", data=data, follow_redirects=False)
+        result = viewer.post("/darpan/search/ai/run", data=data, follow_redirects=False)
     assert result.status_code == 303 and result.headers["location"].startswith(view.PATH + "?")
     assert marker not in result.headers["location"] and data["q"] not in result.headers["location"]
     with patch.object(view.N, "validate", side_effect=view.N.SpecError(marker)):
-        result = viewer.post("/netmon/search/save", data=data)
+        result = viewer.post("/darpan/search/save", data=data)
     assert result.status_code == 400 and marker not in result.text
     with patch.object(view.N, "delete", side_effect=PermissionError(marker)):
-        result = viewer.post("/netmon/search/saved/1/delete", data=data)
+        result = viewer.post("/darpan/search/saved/1/delete", data=data)
     assert result.status_code == 403 and marker not in result.text
     from test_web import ADMINPW
     admin = client("admin", ADMINPW)
@@ -262,10 +262,10 @@ def test_search_mutations_keep_errors_private():
           patch.object(view.N, "propose", side_effect=view.N.SpecError(marker)) as propose,
           patch.object(view.N, "approve", side_effect=view.N.SpecError(marker)) as approve):
         for action, operation in [("propose", propose), ("approve", approve)]:
-            response = admin.post("/netmon/search/saved/1/" + action, data=data)
+            response = admin.post("/darpan/search/saved/1/" + action, data=data)
             operation.assert_called_once()
             assert response.status_code == 400 and marker not in response.text
-    assert viewer.post("/netmon/search/saved/1/approve", data={"csrf": web.csrf_token(sid(viewer))}).status_code == 403
+    assert viewer.post("/darpan/search/saved/1/approve", data={"csrf": web.csrf_token(sid(viewer))}).status_code == 403
 
 
 def test_firewall_failures_keep_private_responses_out_of_html():
@@ -282,8 +282,8 @@ def test_firewall_failures_keep_private_responses_out_of_html():
     ).lastrowid
     web.conn.commit()
     try:
-        url = f"/netmon/block/{block}"
-        for method, target, title in (("request_block", "/netmon/blocks", "Block refused"),
+        url = f"/darpan/block/{block}"
+        for method, target, title in (("request_block", "/darpan/blocks", "Block refused"),
                                       ("apply_block", url + "/apply", "Block failed"),
                                       ("remove_block", url + "/remove", "Remove failed")):
             with patch.object(web.blk, method, side_effect=web.blk.BlockError(marker)) as operation:
@@ -298,30 +298,30 @@ def test_firewall_failures_keep_private_responses_out_of_html():
 
 
 def test_incident_returns_only_to_known_filters():
-    from netmon.incident_views import _safe_back
+    from darpan.incident_views import _safe_back
 
     for status in ("all", "open", "resolved", "active", "investigating"):
         for suffix in ("", "&mine=1"):
-            back = "/netmon/incidents?status=" + status + suffix
+            back = "/darpan/incidents?status=" + status + suffix
             assert _safe_back(back, 42) == back
-    for back in ("//example.invalid", "/netmon/incidents?status=all&msg=Saved", "/netmon/incidents?mine=2",
-                 "/netmon/incidents?status=open&status=resolved", "/netmon/incidents?status=unknown"):
-        assert _safe_back(back, 42) == "/netmon/incidents/42"
+    for back in ("//example.invalid", "/darpan/incidents?status=all&msg=Saved", "/darpan/incidents?mine=2",
+                 "/darpan/incidents?status=open&status=resolved", "/darpan/incidents?status=unknown"):
+        assert _safe_back(back, 42) == "/darpan/incidents/42"
 
 
 def test_inventory_message_precedes_fragment():
-    from netmon.inventory import back_to
+    from darpan.inventory import back_to
 
-    assert back_to("/netmon/settings/inventory#add?x", "a&b").headers["location"] == "/netmon/settings/inventory?msg=a%26b#add?x"
-    assert back_to("/netmon/servers?q=a#labels", "ok").headers["location"] == "/netmon/servers?q=a&msg=ok#labels"
+    assert back_to("/darpan/settings/inventory#add?x", "a&b").headers["location"] == "/darpan/settings/inventory?msg=a%26b#add?x"
+    assert back_to("/darpan/servers?q=a#labels", "ok").headers["location"] == "/darpan/servers?q=a&msg=ok#labels"
     assert back_to("//example.invalid", "ok").headers["location"] == "/?msg=ok"
-    reply = back_to("/netmon/servers?site=a&msg=old&site=b&m%73g=stale#labels", "new result")
-    assert reply.headers["location"] == "/netmon/servers?site=a&site=b&msg=new%20result#labels"
+    reply = back_to("/darpan/servers?site=a&msg=old&site=b&m%73g=stale#labels", "new result")
+    assert reply.headers["location"] == "/darpan/servers?site=a&site=b&msg=new%20result#labels"
 
 
 def test_cancel_redirects_use_local_records():
     from unittest.mock import Mock, patch
-    from netmon import dtest_views as replay, hunt_views as hunt
+    from darpan import dtest_views as replay, hunt_views as hunt
     from test_web import ADMINPW
 
     admin = client("admin", ADMINPW)
@@ -336,36 +336,36 @@ def test_cancel_redirects_use_local_records():
         assert result.status_code == 303 and result.headers["location"] == url
         job.cancel.set.assert_called_once()
     with patch.object(hunt, "_run") as lookup, patch.object(hunt.H, "cancel") as cancel:
-        result = admin.post("/netmon/hunt/31/cancel", data=data, follow_redirects=False)
-        assert result.status_code == 303 and result.headers["location"] == "/netmon/hunt/31"
+        result = admin.post("/darpan/hunt/31/cancel", data=data, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == "/darpan/hunt/31"
         lookup.assert_called_once_with(31, "id")
         cancel.assert_called_once()
 
 
 def test_local_mutation_destinations():
     from unittest.mock import patch
-    from netmon import identity_views
+    from darpan import identity_views
     from test_web import ADMINPW
 
     admin = client("admin", ADMINPW)
     data = {"csrf": web.csrf_token(sid(admin))}
     with patch.object(identity_views.idn, "rename") as rename:
-        result = admin.post("/netmon/identities/21/rename", data={**data, "name": "fixture"}, follow_redirects=False)
-        assert result.status_code == 303 and result.headers["location"] == "/netmon/identities/21?msg=Saved."
+        result = admin.post("/darpan/identities/21/rename", data={**data, "name": "fixture"}, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == "/darpan/identities/21?msg=Saved."
         rename.assert_called_once()
     with patch.object(web.blk, "remove_block") as remove:
-        result = admin.post("/netmon/block/32/remove", data=data, follow_redirects=False)
-        assert result.status_code == 303 and result.headers["location"] == "/netmon/block/32"
+        result = admin.post("/darpan/block/32/remove", data=data, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == "/darpan/block/32"
         remove.assert_called_once()
 
 
 def test_device_hardware_rejects_nonfinite_input():
     from unittest.mock import patch
-    from netmon import fwres
+    from darpan import fwres
     from test_web import ADMINPW
 
     admin = client("admin", ADMINPW)
-    path = "/netmon/settings/devices/site-a/hardware"
+    path = "/darpan/settings/devices/site-a/hardware"
     with patch.object(fwres, "save_manual") as save:
         for field, value in (("cpu_cores", "NaN"), ("ram_bytes", "nan"), ("ram_bytes", "inf"), ("cpu_cores", "-inf")):
             result = admin.post(path + "/manual", data={"csrf": web.csrf_token(sid(admin)), field: value}, follow_redirects=False)
@@ -379,32 +379,32 @@ def test_dns_redirect_hides_bad_resolver():
 
     admin = client("admin", ADMINPW)
     marker = "private-resolver-detail"
-    result = admin.post("/netmon/settings/sites/site-a/dns", follow_redirects=False,
+    result = admin.post("/darpan/settings/sites/site-a/dns", follow_redirects=False,
                         data={"csrf": web.csrf_token(sid(admin)), "resolver": marker, "fw_mode": "queries"})
     location = result.headers["location"]
-    assert location.startswith("/netmon/settings/sites?msg=Not%20saved") and location.endswith("#site-site-a")
+    assert location.startswith("/darpan/settings/sites?msg=Not%20saved") and location.endswith("#site-site-a")
     assert marker not in location
 
 
 def test_action_messages_use_local_routes():
-    from netmon import apps_views, incident_views, identity_views
+    from darpan import apps_views, incident_views, identity_views
 
     for back in (apps_views._back, incident_views._back):
         assert back("//example.invalid", "ok").headers["location"] == "/?msg=ok"
-        assert back("/netmon/apps/1?msg=x#details", "a&b").headers["location"] == "/netmon/apps/1?msg=a%26b#details"
-    assert identity_views._back(23, "a&b").headers["location"] == "/netmon/identities/23?msg=a%26b"
+        assert back("/darpan/apps/1?msg=x#details", "a&b").headers["location"] == "/darpan/apps/1?msg=a%26b#details"
+    assert identity_views._back(23, "a&b").headers["location"] == "/darpan/identities/23?msg=a%26b"
 
 
 def test_search_success_protects_query_boundaries():
     from unittest.mock import patch
     from urllib.parse import parse_qs, urlsplit
-    from netmon import search_views as view
+    from darpan import search_views as view
 
     viewer = client("viewer1", VIEWPW)
     question = "A&B #1? q=value"
     data = {"csrf": web.csrf_token(sid(viewer)), "q": question}
     with patch.object(view.N, "ai_interpret", return_value={"source": "traffic", "sites": ["site-a", "site-b"], "_internal": "hidden"}):
-        result = viewer.post("/netmon/search/ai/run", data=data, follow_redirects=False)
+        result = viewer.post("/darpan/search/ai/run", data=data, follow_redirects=False)
     dest = urlsplit(result.headers["location"])
     assert result.status_code == 303 and dest.path == view.PATH and not (dest.scheme or dest.netloc or dest.fragment)
     assert parse_qs(dest.query) == {"f": ["1"], "source": ["traffic"], "sites": ["site-a", "site-b"], "ai": ["1"], "q": [question]}

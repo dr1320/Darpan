@@ -3,7 +3,7 @@
 # to the inlet's address on the bench network. Synthetic flows only; never point a firewall at it.
 #   docker compose -f bench/stack/docker-compose.yml up -d        # start (about a minute until healthy)
 #   docker compose -f bench/stack/docker-compose.yml down -v      # remove it and its data afterwards
-name: m0nitor-bench
+name: darpan-bench
 x-akvorado: &akv
   image: quay.io/akvorado/akvorado:2026.10.1
   restart: "no"

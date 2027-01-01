@@ -23,8 +23,8 @@ COVERAGE_FLOOR = 70.0
 SECURITY_FLOOR = 67.0
 # authentication, sessions and 2FA; secrets at rest; per-user firewall scoping; everything that changes a firewall;
 # firewall API permission checks; data sent to an AI provider
-SECURITY_MODULES = ("netmon/auth.py", "netmon/secretbox.py", "netmon/access.py", "netmon/block.py",
-                    "netmon/autoresp.py", "netmon/respond.py", "netmon/fwperms.py", "netmon/ai.py")
+SECURITY_MODULES = ("darpan/auth.py", "darpan/secretbox.py", "darpan/access.py", "darpan/block.py",
+                    "darpan/autoresp.py", "darpan/respond.py", "darpan/fwperms.py", "darpan/ai.py")
 TARGETS = {"overall": 80.0, "overall_long_term": 90.0, "security_sensitive": 95.0, "new_code": 90.0}
 
 
@@ -86,7 +86,7 @@ def markdown(t, c, state, problems) -> str:
                 f"({t['tests']} collected, {t['time_s']} s)", ""]
     if c:
         out += ["| Coverage (line + branch) | Measured | Floor (gate) | Target |", "|---|---|---|---|",
-                f"| Production code (`netmon`) | {c['overall_pct']} % | {COVERAGE_FLOOR} % | {TARGETS['overall']} % "
+                f"| Production code (`darpan`) | {c['overall_pct']} % | {COVERAGE_FLOOR} % | {TARGETS['overall']} % "
                 f"(long term {TARGETS['overall_long_term']} %) |",
                 f"| Security-sensitive modules | {c['security_pct']} % | {SECURITY_FLOOR} % | {TARGETS['security_sensitive']} % |",
                 "", "Security-sensitive modules: " + ", ".join(f"`{k}` {v} %" for k, v in c["security_modules"].items()),

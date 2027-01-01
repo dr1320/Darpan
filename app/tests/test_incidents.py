@@ -5,9 +5,9 @@ import time
 
 from test_web import EVIL, VIEWPW, client, sid, web
 
-from netmon import auth
-from netmon import identity as idn
-from netmon import incidents as inc
+from darpan import auth
+from darpan import identity as idn
+from darpan import incidents as inc
 
 ANALYSTPW = "analyst password 123"
 web.conn.execute("INSERT OR REPLACE INTO users(username,pw_hash,role,created_at) VALUES (?,?,?,?)",
@@ -107,7 +107,7 @@ def test_split_sticks_and_merge_and_resolution_history():
 
 
 def test_notification_dedup_per_channel_and_higher_severity_still_sent():
-    from netmon.notify import Notifier
+    from darpan.notify import Notifier
     a, b = alert(asset="10.50.6.1", subject="198.51.100.61", sev="medium"), alert(rule="fanout", asset="10.50.6.1", subject="*", sev="medium")
     corr(a)
     iid = corr(b)
@@ -135,39 +135,39 @@ def test_pages_roles_escaping_and_export_audit():
     corr(a)
     iid = corr(b)
     v = client("viewer1", VIEWPW)
-    page = v.get(f"/netmon/incidents/{iid}").text
+    page = v.get(f"/darpan/incidents/{iid}").text
     assert "What happened" in page and "Affected devices" in page and "Timeline" in page and "<script>alert(1)" not in page
     assert "Handle this incident" not in page
-    assert f"incident #{iid}" in v.get("/netmon/security").text
-    assert f"/netmon/incidents/{iid}" in v.get(f"/netmon/alert/{a}").text
-    assert "#" + str(iid) in v.get("/netmon/incidents").text
-    assert v.get(f"/netmon/incidents/{iid}/export.json").status_code == 403
-    assert v.post(f"/netmon/incidents/{iid}/update", data={"note": "x", "csrf": web.csrf_token(sid(v))}).status_code == 403
+    assert f"incident #{iid}" in v.get("/darpan/security").text
+    assert f"/darpan/incidents/{iid}" in v.get(f"/darpan/alert/{a}").text
+    assert "#" + str(iid) in v.get("/darpan/incidents").text
+    assert v.get(f"/darpan/incidents/{iid}/export.json").status_code == 403
+    assert v.post(f"/darpan/incidents/{iid}/update", data={"note": "x", "csrf": web.csrf_token(sid(v))}).status_code == 403
     an = client("analyst1", ANALYSTPW)
-    detail = an.get(f"/netmon/incidents/00{iid}").text
+    detail = an.get(f"/darpan/incidents/00{iid}").text
     for action in ("update", "add", "merge"):
-        assert f'action="/netmon/incidents/{iid}/{action}"' in detail
+        assert f'action="/darpan/incidents/{iid}/{action}"' in detail
     tok = web.csrf_token(sid(an))
-    assert an.post(f"/netmon/incidents/{iid}/update", data={"status": "investigating", "assignee": "analyst1", "note": EVIL, "csrf": tok},
+    assert an.post(f"/darpan/incidents/{iid}/update", data={"status": "investigating", "assignee": "analyst1", "note": EVIL, "csrf": tok},
                    follow_redirects=False).status_code == 303
-    assert an.post(f"/netmon/incidents/{iid}/update", data={"assignee": "viewer1", "csrf": tok}).status_code == 400
-    assert an.post(f"/netmon/incidents/{iid}/update", data={"note": "x", "csrf": "bad"}).status_code in (400, 403)
-    p2 = an.get(f"/netmon/incidents/{iid}").text
+    assert an.post(f"/darpan/incidents/{iid}/update", data={"assignee": "viewer1", "csrf": tok}).status_code == 400
+    assert an.post(f"/darpan/incidents/{iid}/update", data={"note": "x", "csrf": "bad"}).status_code in (400, 403)
+    p2 = an.get(f"/darpan/incidents/{iid}").text
     assert "Investigating" in p2 and "assigned to analyst1" in p2 and "<script>alert(1)" not in p2
-    r = an.get(f"/netmon/incidents/{iid}/export.json")
+    r = an.get(f"/darpan/incidents/{iid}/export.json")
     assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
     d = r.json()
-    assert d["format"] == "m0nitor-incident-1" and {f["id"] for f in d["findings"]} == {a, b} and "does not mean one caused" in d["note"]
+    assert d["format"] == "darpan-incident-1" and {f["id"] for f in d["findings"]} == {a, b} and "does not mean one caused" in d["note"]
     assert web.conn.execute("SELECT count(*) FROM audit WHERE action='incident_exported' AND user='analyst1'").fetchone()[0] >= 1
     s = alert(asset="10.50.7.9", subject="198.51.100.79")
-    r = an.post("/netmon/incidents/new", data={"alert_id": s, "csrf": tok}, follow_redirects=False)
+    r = an.post("/darpan/incidents/new", data={"alert_id": s, "csrf": tok}, follow_redirects=False)
     assert r.status_code == 303 and inc.incident_of(web.conn, s)
-    att = an.get("/netmon/api/attention").json()
+    att = an.get("/darpan/api/attention").json()
     assert att["incidents"] >= 1 and "health_count" in att
 
 
 def test_detector_record_correlates_before_notifying():
-    from netmon.detect import Detector
+    from darpan.detect import Detector
     calls = []
 
     class N:
@@ -189,27 +189,27 @@ def test_dismiss_button_per_incident_keeps_findings_and_can_reopen():
     corr(a)
     iid = corr(b)
     v = client("viewer1", VIEWPW)
-    assert f"/netmon/incidents/{iid}/dismiss" not in v.get("/netmon/incidents").text      # viewers see no button
-    assert v.post(f"/netmon/incidents/{iid}/dismiss", data={"csrf": web.csrf_token(sid(v))}).status_code == 403
+    assert f"/darpan/incidents/{iid}/dismiss" not in v.get("/darpan/incidents").text      # viewers see no button
+    assert v.post(f"/darpan/incidents/{iid}/dismiss", data={"csrf": web.csrf_token(sid(v))}).status_code == 403
     an = client("analyst1", ANALYSTPW)
     tok = web.csrf_token(sid(an))
-    lst = an.get("/netmon/incidents?status=open").text
-    assert f"/netmon/incidents/{iid}/dismiss" in lst and "data-confirm" in lst
-    assert f"/netmon/incidents/{iid}/dismiss" in an.get(f"/netmon/incidents/{iid}").text
-    assert an.post(f"/netmon/incidents/{iid}/dismiss", data={"csrf": "bad"}).status_code in (400, 403)
-    r = an.post(f"/netmon/incidents/{iid}/dismiss", data={"back": "/netmon/incidents?status=open", "csrf": tok}, follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"].startswith("/netmon/incidents?status=open&msg=")
+    lst = an.get("/darpan/incidents?status=open").text
+    assert f"/darpan/incidents/{iid}/dismiss" in lst and "data-confirm" in lst
+    assert f"/darpan/incidents/{iid}/dismiss" in an.get(f"/darpan/incidents/{iid}").text
+    assert an.post(f"/darpan/incidents/{iid}/dismiss", data={"csrf": "bad"}).status_code in (400, 403)
+    r = an.post(f"/darpan/incidents/{iid}/dismiss", data={"back": "/darpan/incidents?status=open", "csrf": tok}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].startswith("/darpan/incidents?status=open&msg=")
     row = web.conn.execute("SELECT status, resolution FROM incidents WHERE id=?", (iid,)).fetchone()
     assert tuple(row) == ("resolved", "dismissed")
     st = {x[0] for x in web.conn.execute("SELECT status FROM alerts WHERE id IN (?,?)", (a, b))}
     assert "closed" not in st                                                         # findings untouched
     assert web.conn.execute("SELECT count(*) FROM incident_events WHERE incident_id=? AND user='analyst1'", (iid,)).fetchone()[0] >= 1
-    assert "Dismissed" in an.get(f"/netmon/incidents/{iid}").text
-    assert f"/netmon/incidents/{iid}/dismiss" not in an.get("/netmon/incidents?status=open").text
+    assert "Dismissed" in an.get(f"/darpan/incidents/{iid}").text
+    assert f"/darpan/incidents/{iid}/dismiss" not in an.get("/darpan/incidents?status=open").text
     # off-site back is ignored; an already-resolved incident keeps its reason
-    r = an.post(f"/netmon/incidents/{iid}/dismiss", data={"back": "https://evil.example/", "csrf": tok}, follow_redirects=False)
-    assert r.headers["location"].startswith(f"/netmon/incidents/{iid}?msg=")
-    assert f"/netmon/incidents/{iid}/reopen" in an.get("/netmon/incidents?status=resolved").text
-    an.post(f"/netmon/incidents/{iid}/reopen", data={"csrf": tok})
+    r = an.post(f"/darpan/incidents/{iid}/dismiss", data={"back": "https://evil.example/", "csrf": tok}, follow_redirects=False)
+    assert r.headers["location"].startswith(f"/darpan/incidents/{iid}?msg=")
+    assert f"/darpan/incidents/{iid}/reopen" in an.get("/darpan/incidents?status=resolved").text
+    an.post(f"/darpan/incidents/{iid}/reopen", data={"csrf": tok})
     assert web.conn.execute("SELECT status, resolution FROM incidents WHERE id=?", (iid,)).fetchone()[0] == "open"
-    assert an.post("/netmon/incidents/999999/dismiss", data={"csrf": tok}).status_code == 404
+    assert an.post("/darpan/incidents/999999/dismiss", data={"csrf": tok}).status_code == 404

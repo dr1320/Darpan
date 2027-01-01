@@ -1,7 +1,7 @@
 """Exercise HTML construction with deliberately distinct route and stored IDs."""
 from unittest.mock import Mock, patch
 
-from netmon import web
+from darpan import web
 
 
 def _render(view):
@@ -14,7 +14,7 @@ def test_member_form_uses_scoped_application():
     row = dict(id=7, site="", name="Test", critical=False, note="", owner="")
     with _render(view), patch.object(view.A, "get", return_value=row), patch.object(view.A, "members", return_value=[]):
         html = view.app_detail(None, 9001)
-    assert "/netmon/apps/7/members" in html and "9001" not in html
+    assert "/darpan/apps/7/members" in html and "9001" not in html
 
 
 def test_cancel_link_uses_authorized_hunt():
@@ -22,7 +22,7 @@ def test_cancel_link_uses_authorized_hunt():
     row = dict(id=7, spec='{"t0":1,"t1":2,"sites":[]}', created_by="tester", status="queued", progress=None)
     with _render(view), patch.object(view, "_run", return_value=row):
         html = view.hunt_result(None, 9001)
-    assert "/netmon/hunt/7/cancel" in html and "9001" not in html
+    assert "/darpan/hunt/7/cancel" in html and "9001" not in html
 
 
 def test_unmerge_form_uses_resolved_identity():
@@ -32,7 +32,7 @@ def test_unmerge_form_uses_resolved_identity():
     with _render(view), patch.object(view, "conn", db), patch.object(view.idn, "resolve", return_value=8), \
             patch.object(view.idn, "name_of", return_value="Device"):
         html = view.identity_page(None, 9001)
-    assert "/netmon/identities/7/unmerge" in html and "9001" not in html
+    assert "/darpan/identities/7/unmerge" in html and "9001" not in html
 
 
 def test_change_report_uses_same_site_for_query_and_link():

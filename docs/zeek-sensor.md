@@ -8,14 +8,14 @@ shows "awaiting traffic feed" until records arrive and reports Zeek's own captur
 The sensor needs a **capture-only interface** on the monitor host: a second NIC with no IP address that receives
 the mirrored frames. Pick one feed:
 
-| Option | Sees | Changes needed outside m0nitor |
+| Option | Sees | Changes needed outside Darpan |
 |---|---|---|
 | A. Proxmox bridge mirror | everything on one Proxmox bridge, including VM-to-VM traffic on that host | a port-less bridge + one script and timer on the Proxmox host |
 | B. Switch SPAN port | the switch ports you mirror (traffic between physical hosts) | SPAN session on the switch, a cable to a Proxmox NIC, a bridge for it |
 | C. Firewall bridge span | frames crossing the firewall's LAN bridge members | OPNsense bridge "span port", a cable to a Proxmox NIC, a bridge for it |
 
-A and B/C can be combined (one sensor per feed, distinguished by `NETMON_ZEEK_SENSOR`). None of them is applied
-automatically; m0nitor deploys nothing to other hosts.
+A and B/C can be combined (one sensor per feed, distinguished by `DARPAN_ZEEK_SENSOR`). None of them is applied
+automatically; Darpan deploys nothing to other hosts.
 
 ## Option A: Proxmox bridge mirror
 
@@ -75,7 +75,7 @@ Proxmox host never reaches the firewall, so this feed cannot see it; use option 
          ethernets:
            ens19: {dhcp4: false, dhcp6: false, accept-ra: false, link-local: [], optional: true}
 
-2. In `app/.env`: `NETMON_ZEEK_IFACE=ens19` (optional: `NETMON_ZEEK_SENSOR=pve1`).
+2. In `app/.env`: `DARPAN_ZEEK_IFACE=ens19` (optional: `DARPAN_ZEEK_SENSOR=pve1`).
 3. Start the sensor: `cd app && docker compose --profile zeek up -d`. It runs `zeek/zeek` 9.0.0 (pinned by digest),
    read-only, with only the packet-capture capabilities. It writes JSON logs to the `zeek-logs` volume, which the app
    mounts read-only and ingests into ClickHouse (14-day retention). Rotated files are deleted after a day.

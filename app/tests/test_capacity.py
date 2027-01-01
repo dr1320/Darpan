@@ -5,8 +5,8 @@ import random
 
 import pytest
 
-from netmon import capacity as C
-from netmon import fwres
+from darpan import capacity as C
+from darpan import fwres
 
 T0 = 1_700_000_000 // 60 * 60
 
@@ -322,41 +322,41 @@ def test_inventory_reads_proc_and_labels_virtual_disks(monkeypatch):
 
 
 def test_json_safe_and_no_nan():
-    from netmon.capacity_views import json_safe
+    from darpan.capacity_views import json_safe
     assert json.dumps(json_safe({"a": float("nan"), "b": [math.inf, 1.0]})) == '{"a": null, "b": [null, 1.0]}'
 
 
 # ---------------------------------------------------------------- web (ClickHouse unreachable in tests: everything degrades to UNKNOWN)
 def test_capacity_pages_and_apis():
     from tests.test_web import ADMINPW, VIEWPW, client, sid
-    from netmon import web
+    from darpan import web
     a = client("admin", ADMINPW)
-    for p in ("/netmon/settings/capacity", "/netmon/settings/resources", "/netmon/settings/capacity/report",
-              "/netmon/settings/devices/site-a/hardware"):
+    for p in ("/darpan/settings/capacity", "/darpan/settings/resources", "/darpan/settings/capacity/report",
+              "/darpan/settings/devices/site-a/hardware"):
         r = a.get(p)
         assert r.status_code == 200, (p, r.text[:300])
-    ov = a.get("/netmon/api/capacity/overview?window=24h").json()
+    ov = a.get("/darpan/api/capacity/overview?window=24h").json()
     assert ov["capacity"]["flows_capacity"]["label"] in ("UNKNOWN", "BENCHMARKED")
-    assert a.get("/netmon/api/capacity/overview?window=bogus").status_code == 400
-    assert a.get("/netmon/api/capacity/series?range=1h").status_code == 200
-    assert a.get("/netmon/api/capacity/device/site-a").json()["hardware"] is not None
-    assert a.get("/netmon/api/capacity/device/nope").status_code == 404
+    assert a.get("/darpan/api/capacity/overview?window=bogus").status_code == 400
+    assert a.get("/darpan/api/capacity/series?range=1h").status_code == 200
+    assert a.get("/darpan/api/capacity/device/site-a").json()["hardware"] is not None
+    assert a.get("/darpan/api/capacity/device/nope").status_code == 404
     tok = web.csrf_token(sid(a))
-    r = a.post("/netmon/api/capacity/calc", json={"mode": "new", "answers": {"devices": 1, "link_mbps": 500, "features": ["flows"]}},
+    r = a.post("/darpan/api/capacity/calc", json={"mode": "new", "answers": {"devices": 1, "link_mbps": 500, "features": ["flows"]}},
                headers={"x-csrf": tok})
     assert r.status_code == 200, r.text[:300]
-    assert a.post("/netmon/api/capacity/calc", json={"mode": "new"}, headers={"x-csrf": "bad"}).status_code == 403
-    r = a.post("/netmon/settings/devices/site-a/hardware/manual", data={"csrf": tok, "cpu_cores": "6"}, follow_redirects=False)
+    assert a.post("/darpan/api/capacity/calc", json={"mode": "new"}, headers={"x-csrf": "bad"}).status_code == 403
+    r = a.post("/darpan/settings/devices/site-a/hardware/manual", data={"csrf": tok, "cpu_cores": "6"}, follow_redirects=False)
     assert r.status_code == 303
-    hw = a.get("/netmon/api/capacity/device/site-a").json()["hardware"]
+    hw = a.get("/darpan/api/capacity/device/site-a").json()["hardware"]
     assert hw["cpu_cores"]["label"] == "MANUAL" and hw["cpu_cores"]["value"] == 6
-    r = a.post("/netmon/settings/devices/site-a/hardware/manual", data={"csrf": tok, "cpu_cores": "lots"}, follow_redirects=False)
+    r = a.post("/darpan/settings/devices/site-a/hardware/manual", data={"csrf": tok, "cpu_cores": "lots"}, follow_redirects=False)
     assert "not%20a%20number" in r.headers["location"]
     v = client("viewer1", VIEWPW)
     vt = web.csrf_token(sid(v))
-    assert v.post("/netmon/settings/devices/site-a/hardware/manual", data={"csrf": vt, "cpu_cores": "1"}).status_code == 403
-    assert v.post("/netmon/settings/capacity/server", data={"csrf": vt}).status_code == 403
-    assert v.post("/netmon/api/capacity/plan", json={}, headers={"x-csrf": vt}).status_code == 403
+    assert v.post("/darpan/settings/devices/site-a/hardware/manual", data={"csrf": vt, "cpu_cores": "1"}).status_code == 403
+    assert v.post("/darpan/settings/capacity/server", data={"csrf": vt}).status_code == 403
+    assert v.post("/darpan/api/capacity/plan", json={}, headers={"x-csrf": vt}).status_code == 403
 
 
 def test_storage_plan_with_measured_bytes_per_row():

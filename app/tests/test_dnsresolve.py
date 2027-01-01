@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from netmon import dnsresolve as dr
+from darpan import dnsresolve as dr
 
 
 def responder(answers, rcode=0):
@@ -99,7 +99,7 @@ def test_query_parses_ptr_names():
 
 def test_rdns_wait_returns_name_no_record_or_pending(cfg, monkeypatch):
     import time as _t
-    from netmon import rdns
+    from darpan import rdns
     def fake(name, qtype, server, timeout=2.0):
         if name.startswith("9.64.83.45"):
             return [("scan.example.net.", 300)]
@@ -114,7 +114,7 @@ def test_rdns_wait_returns_name_no_record_or_pending(cfg, monkeypatch):
 
 
 def test_rdns_lookup_failure_is_unknown_not_no_record(cfg, monkeypatch):
-    from netmon import rdns
+    from darpan import rdns
     def boom(*a, **k):
         raise TimeoutError("timed out")
     monkeypatch.setattr(rdns, "query", boom)

@@ -1,13 +1,13 @@
-"""Auto-response: guardrails, dry run, enforcement with expiry, and netmon-owned OPNsense objects (synthetic data)."""
+"""Auto-response: guardrails, dry run, enforcement with expiry, and darpan-owned OPNsense objects (synthetic data)."""
 import json
 
 import httpx
 import pytest
 
-from netmon import block as blk
-from netmon import respond
-from netmon.core import put_setting
-from netmon.detect import Detector
+from darpan import block as blk
+from darpan import respond
+from darpan.core import put_setting
+from darpan.detect import Detector
 
 ATTACKER = "45.83.64.1"
 
@@ -18,7 +18,7 @@ def cand(addr=ATTACKER, trig="bruteforce"):
 
 
 class FakeFw:
-    vendor, auto_alias, enabled = "OPNsense", "netmon_auto", True
+    vendor, auto_alias, enabled = "OPNsense", "darpan_auto", True
 
     def __init__(self):
         self.alias_set, self.killed = set(), []
@@ -77,7 +77,7 @@ def test_allowlist_label_and_human_unblock(r, cfg, conn):
     cfg.raw["labels"] = {"45.83.64.2": {"name": "Partner VPN"}}
     assert r.decide(site, cand("45.83.64.2"), respond.settings(conn), 1000.0) == "skipped"
     conn.execute("INSERT INTO blocks(address,alias,reason,requested_by,requested_at,status,auto,removed_by,removed_at,site) "
-                 "VALUES ('45.83.64.3','netmon_auto','x','auto-response',900,'removed',1,'admin',950,?)", (site["id"],))
+                 "VALUES ('45.83.64.3','darpan_auto','x','auto-response',900,'removed',1,'admin',950,?)", (site["id"],))
     assert r.decide(site, cand("45.83.64.3"), respond.settings(conn), 1000.0) == "skipped"
     reasons = [x[0] for x in conn.execute("SELECT reason FROM response_log ORDER BY id")]
     assert "allowlisted" in reasons[0] and "Partner VPN" in reasons[1] and "removed auto-block" in reasons[2]
@@ -88,8 +88,8 @@ def test_block_expires_and_alerts(r, cfg, conn):
     site = cfg.sites[0]
     assert r.decide(site, cand(), respond.settings(conn), 1000.0) == "blocked"
     b = conn.execute("SELECT * FROM blocks").fetchone()
-    assert b["auto"] == 1 and b["alias"] == "netmon_auto" and b["expires_at"] == 1000.0 + 7200 and b["status"] == "applied"
-    assert ("netmon_auto", ATTACKER) in r.fw.alias_set and r.fw.killed == [ATTACKER]
+    assert b["auto"] == 1 and b["alias"] == "darpan_auto" and b["expires_at"] == 1000.0 + 7200 and b["status"] == "applied"
+    assert ("darpan_auto", ATTACKER) in r.fw.alias_set and r.fw.killed == [ATTACKER]
     a = conn.execute("SELECT * FROM alerts WHERE rule='auto_block'").fetchone()
     assert a and ATTACKER in a["title"] and json.loads(a["evidence"])[0]["block_id"] == b["id"]
     assert r.decide(site, cand(), respond.settings(conn), 1100.0) == "active"
@@ -119,12 +119,12 @@ def test_settings_validation(conn):
 def opn(tmp_path, handler):
     key = tmp_path / "k"
     key.write_text("key:secret\n")
-    fw = blk.OPNsense({"id": "site-a", "name": "Site A", "block": {"base_url": "https://fw.test", "block_alias": "netmon_block", "key_file": str(key)}})
+    fw = blk.OPNsense({"id": "site-a", "name": "Site A", "block": {"base_url": "https://fw.test", "block_alias": "darpan_block", "key_file": str(key)}})
     fw._client = lambda: httpx.Client(base_url=fw.base_url, transport=httpx.MockTransport(handler))
     return fw
 
 
-def test_opnsense_setup_creates_only_netmon_objects(tmp_path):
+def test_opnsense_setup_creates_only_darpan_objects(tmp_path):
     made, rules = [], {}
 
     def handler(req):
@@ -158,13 +158,13 @@ def test_opnsense_setup_creates_only_netmon_objects(tmp_path):
     for _, body in made[3:]:
         assert body["action"] == "block" and body["interface"] == "" and body["quick"] == "1"
         assert body["description"].startswith(blk.OWN_PREFIX)
-        assert {body["source_net"], body["destination_net"]} - {"any"} <= {"netmon_block", "netmon_auto"}
+        assert {body["source_net"], body["destination_net"]} - {"any"} <= {"darpan_block", "darpan_auto"}
     made.clear()
     st2, done2 = fw.setup({**st})   # idempotent: nothing recreated
     assert not [k for k, _ in made if k == "rule"] and set(st2["rules"]) == {"block_in", "block_out", "auto_in", "auto_out"}
     assert fw.toggle(st2, "auto_in", False) == "Disabled"
     rules[st2["rules"]["auto_out"]]["description"] = "someone renamed it"
-    with pytest.raises(blk.BlockError, match="not a netmon rule"):
+    with pytest.raises(blk.BlockError, match="not a darpan rule"):
         fw.toggle(st2, "auto_out", False)
 
 
@@ -201,7 +201,7 @@ def test_setup_failure_keeps_what_was_created(tmp_path):
 def test_block_creates_missing_objects_first(r, cfg, conn, monkeypatch):
     put_setting(conn, "response", {"mode": "on"}, "t")
     state = {"ok": False}
-    monkeypatch.setattr(respond, "ready", lambda conn, site: (state["ok"], "netmon rules not created"))
+    monkeypatch.setattr(respond, "ready", lambda conn, site: (state["ok"], "darpan rules not created"))
 
     def ensure(conn, site, user="auto-response"):
         state["ok"] = True
@@ -214,7 +214,7 @@ def test_block_creates_missing_objects_first(r, cfg, conn, monkeypatch):
 
 
 def test_exception_subject_prefix_wildcard():
-    from netmon.detect import exception_matches
+    from darpan.detect import exception_matches
     x = {"enabled": 1, "expires_at": None, "rule": "ids_alert", "asset": "10.40.0.74", "subject": "2000328|*"}
     assert exception_matches(x, "ids_alert", "10.40.0.74", "2000328|192.0.2.163", 1.0)
     assert not exception_matches(x, "ids_alert", "10.40.0.74", "2029022|192.0.2.163", 1.0)

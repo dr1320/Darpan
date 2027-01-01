@@ -12,8 +12,8 @@ import time
 
 import pytest
 
-from netmon import auth
-from netmon.core import db_connect
+from darpan import auth
+from darpan.core import db_connect
 
 THREADS = 8
 ROUNDS = 15

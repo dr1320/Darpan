@@ -1,6 +1,6 @@
 # Firewall resource requirements
 
-What sending flows, logs and SNMP to m0nitor costs a firewall, how the monitor finds the firewall's hardware and
+What sending flows, logs and SNMP to Darpan costs a firewall, how the monitor finds the firewall's hardware and
 load, and where it has to say *unknown*.
 
 Every device page has a **Hardware & capacity** card (Devices → *device* → Hardware & capacity). It shows
@@ -86,7 +86,7 @@ encryption on the same box, but that is general guidance, not a measurement of y
 | **Detailed** | flows on all interfaces, pass-rule logging, DNS and VPN events, optional Zeek sensor |
 
 Each profile shows its expected records/s, events/s and export bandwidth, ESTIMATED from this firewall's
-measurements. The profiles are advice: m0nitor never changes the firewall configuration to apply them. The cost of
+measurements. The profiles are advice: Darpan never changes the firewall configuration to apply them. The cost of
 IDS/IPS *inspection* is already part of the firewall's current load in every profile; only exporting its alerts is
 counted.
 

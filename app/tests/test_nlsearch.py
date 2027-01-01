@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from netmon import nlsearch as N
+from darpan import nlsearch as N
 
 NOW = 1_800_000_000
 
@@ -116,7 +116,7 @@ def test_findings_search(cfg, conn):
 
 
 def test_ai_output_is_only_filters(cfg, conn):
-    from netmon.ai import AI
+    from darpan.ai import AI
     ai = AI(cfg, conn)
     pv = N.ai_preview(ai, "what did mail-1 and 10.40.0.8 send to 198.51.100.7")
     assert "mail-1" not in pv["text"] and "10.40.0.8" not in pv["text"] and "198.51.100.7" in pv["text"] and len(pv["mapping"]) == 2
@@ -130,7 +130,7 @@ def test_ai_output_is_only_filters(cfg, conn):
 
 
 def test_saved_searches_and_reviewed_detections(cfg, conn):
-    from netmon.auth import hash_pw, init
+    from darpan.auth import hash_pw, init
     init(conn)
     for u, role in (("ana", "analyst"), ("adm1", "admin"), ("adm2", "admin")):
         conn.execute("INSERT INTO users(username, pw_hash, role, created_at) VALUES (?,?,?,?)", (u, hash_pw("x" * 14), role, 0))
@@ -167,7 +167,7 @@ def test_saved_searches_and_reviewed_detections(cfg, conn):
 
 
 def test_detector_runs_only_approved(cfg, conn):
-    from netmon.detect import Detector
+    from darpan.detect import Detector
     d = Detector(cfg, SCH([{"device": "10.40.0.8", "records": 1, "bytes": 1}]), conn)
     d.site = cfg.sites[0]
     assert d.rule_search_detections(time.time()) == []
@@ -175,7 +175,7 @@ def test_detector_runs_only_approved(cfg, conn):
 
 def test_page_roles_and_flow(monkeypatch):
     from test_web import ADMINPW, VIEWPW, client, sid, web
-    from netmon import search_views
+    from darpan import search_views
     monkeypatch.setattr(search_views, "ch", SCH([{"device": "10.40.0.8", "records": 3, "bytes": 1234, "first": 1, "last": 2}]))
     v, ad = client("viewer1", VIEWPW), client("admin", ADMINPW)
     p = v.get(search_views.PATH).text
@@ -188,40 +188,40 @@ def test_page_roles_and_flow(monkeypatch):
     assert "unknown period" in p
     vt = web.csrf_token(sid(v))
     spec = json.dumps({"source": "traffic", "range": "24h", "country": "RU", "group": "device"})
-    r = v.post("/netmon/search/save", data={"name": "mine", "spec": spec, "shared": "1", "csrf": vt}, follow_redirects=False)
+    r = v.post("/darpan/search/save", data={"name": "mine", "spec": spec, "shared": "1", "csrf": vt}, follow_redirects=False)
     assert r.status_code == 303
     row = web.conn.execute("SELECT * FROM saved_searches WHERE name='mine'").fetchone()
     assert row["shared"] == 0                                                                # viewers cannot share
-    assert v.post(f"/netmon/search/saved/{row['id']}/propose", data={"csrf": vt}).status_code == 403
-    assert v.get(f"/netmon/search/saved/{row['id']}/review").status_code == 403
+    assert v.post(f"/darpan/search/saved/{row['id']}/propose", data={"csrf": vt}).status_code == 403
+    assert v.get(f"/darpan/search/saved/{row['id']}/review").status_code == 403
     assert "country Russia" in v.get(search_views.PATH, params={"saved": row["id"]}).text
     assert ad.get(search_views.PATH, params={"saved": row["id"]}).status_code == 404       # private to its owner
-    assert v.post("/netmon/search/ai/preview", data={"q": "x", "csrf": vt}).status_code == 400   # AI not configured
-    assert v.post(f"/netmon/search/saved/{row['id']}/delete", data={"csrf": vt}, follow_redirects=False).status_code == 303
+    assert v.post("/darpan/search/ai/preview", data={"q": "x", "csrf": vt}).status_code == 400   # AI not configured
+    assert v.post(f"/darpan/search/saved/{row['id']}/delete", data={"csrf": vt}, follow_redirects=False).status_code == 303
 
 
 def test_propose_review_approve_pages(monkeypatch):
     from test_incidents import ANALYSTPW
     from test_web import ADMINPW, client, sid, web
-    from netmon import search_views
+    from darpan import search_views
     monkeypatch.setattr(search_views, "ch", SCH([{"device": "10.40.0.8", "records": 3, "bytes": 1234, "first": 1, "last": 2}]))
     an, ad = client("analyst1", ANALYSTPW), client("admin", ADMINPW)
     at, dt = web.csrf_token(sid(an)), web.csrf_token(sid(ad))
     spec = json.dumps({"source": "traffic", "range": "24h", "country": "RU", "group": "device"})
-    an.post("/netmon/search/save", data={"name": "to-review", "spec": spec, "shared": "1", "csrf": at})
+    an.post("/darpan/search/save", data={"name": "to-review", "spec": spec, "shared": "1", "csrf": at})
     row = web.conn.execute("SELECT * FROM saved_searches WHERE name='to-review'").fetchone()
     assert row["shared"] == 1
-    assert an.post(f"/netmon/search/saved/{row['id']}/propose", data={"interval_m": "5", "threshold": "1", "severity": "medium",
+    assert an.post(f"/darpan/search/saved/{row['id']}/propose", data={"interval_m": "5", "threshold": "1", "severity": "medium",
                                                                       "csrf": at}).status_code == 400            # under 15 min
-    assert an.post(f"/netmon/search/saved/{row['id']}/propose", data={"interval_m": "60", "threshold": "1", "severity": "medium", "csrf": at},
+    assert an.post(f"/darpan/search/saved/{row['id']}/propose", data={"interval_m": "60", "threshold": "1", "severity": "medium", "csrf": at},
                    follow_redirects=False).status_code == 303
-    assert an.post(f"/netmon/search/saved/{row['id']}/approve", data={"csrf": at}).status_code == 403            # analysts cannot approve
-    page = ad.get(f"/netmon/search/saved/{row['id']}/review").text
+    assert an.post(f"/darpan/search/saved/{row['id']}/approve", data={"csrf": at}).status_code == 403            # analysts cannot approve
+    page = ad.get(f"/darpan/search/saved/{row['id']}/review").text
     assert "would have fired in" in page and "finding(s) per day" in page and "never blocks anything" in page
-    assert ad.post(f"/netmon/search/saved/{row['id']}/approve", data={"csrf": dt}, follow_redirects=False).status_code == 303
+    assert ad.post(f"/darpan/search/saved/{row['id']}/approve", data={"csrf": dt}, follow_redirects=False).status_code == 303
     assert web.conn.execute("SELECT detect, reviewed_by FROM saved_searches WHERE id=?", (row["id"],)).fetchone()[:] == ("approved", "admin")
     assert "detection: every 60 min" in an.get(search_views.PATH).text
-    assert ad.post(f"/netmon/search/saved/{row['id']}/reject", data={"csrf": dt, "note": "done"}, follow_redirects=False).status_code == 303
+    assert ad.post(f"/darpan/search/saved/{row['id']}/reject", data={"csrf": dt, "note": "done"}, follow_redirects=False).status_code == 303
 
 
 def test_address_token_bounds(cfg):

@@ -1,6 +1,6 @@
 # Testing, coverage and quality metrics
 
-How m0nitor is tested, what is measured, the current baselines and the targets. The standards behind this are in
+How Darpan is tested, what is measured, the current baselines and the targets. The standards behind this are in
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) (sections 6 and 7).
 
 ## Test suites
@@ -17,23 +17,23 @@ All tests use synthetic fixtures: documentation and private address ranges, exam
 firewall, network access or any external service:
 
 ```sh
-docker build --build-arg DEV=1 -t netmon-app:test app
-docker run --rm --network none netmon-app:test python -m pytest -q -p no:cacheprovider tests
+docker build --build-arg DEV=1 -t darpan-app:test app
+docker run --rm --network none darpan-app:test python -m pytest -q -p no:cacheprovider tests
 ```
 
 With coverage, as CI runs it:
 
 ```sh
 mkdir -p out && chmod 777 out
-docker run --rm --network none -v "$PWD/out:/out" netmon-app:test sh -c \
-  'python -m coverage run --branch --source=netmon --data-file=/tmp/.coverage -m pytest -q -p no:cacheprovider --junitxml=/out/junit.xml tests;
+docker run --rm --network none -v "$PWD/out:/out" darpan-app:test sh -c \
+  'python -m coverage run --branch --source=darpan --data-file=/tmp/.coverage -m pytest -q -p no:cacheprovider --junitxml=/out/junit.xml tests;
    python -m coverage json --data-file=/tmp/.coverage -q -o /out/coverage.json'
 python3 scripts/test_report.py out/junit.xml out/coverage.json
 ```
 
 ## Coverage
 
-Coverage is line plus branch coverage of the production package (`app/netmon`), measured by coverage.py over the unit
+Coverage is line plus branch coverage of the production package (`app/darpan`), measured by coverage.py over the unit
 and web tests. No production file is excluded. The ClickHouse scenario tests run separately and are not included in
 the figure.
 

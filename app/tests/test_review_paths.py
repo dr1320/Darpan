@@ -6,8 +6,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from netmon import auth, web
-from netmon import block as blk
+from darpan import auth, web
+from darpan import block as blk
 
 PW = "review paths password 1"
 TARGET = "45.83.64.20"          # globally routable, so validate_target accepts it
@@ -20,7 +20,7 @@ web.conn.commit()
 
 def client(user):
     c = TestClient(web.app, base_url="https://testserver")
-    r = c.post("/login", data={"username": user, "password": PW, "next": "/netmon/security"}, follow_redirects=False)
+    r = c.post("/login", data={"username": user, "password": PW, "next": "/darpan/security"}, follow_redirects=False)
     assert r.status_code == 303, r.text
     return c
 
@@ -30,7 +30,7 @@ def tok(c):
 
 
 class FakeFw:
-    vendor, enabled, alias = "OPNsense", True, "netmon_block"
+    vendor, enabled, alias = "OPNsense", True, "darpan_block"
 
     def __init__(self):
         self.added = []
@@ -56,9 +56,9 @@ def fw(monkeypatch):
 
 def request(c, address=TARGET):
     site = web.cfg.sites[0]["id"]
-    r = c.post("/netmon/blocks", data={"address": address, "reason": "review test", "sites": [site], "csrf": tok(c)},
+    r = c.post("/darpan/blocks", data={"address": address, "reason": "review test", "sites": [site], "csrf": tok(c)},
                follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"].startswith("/netmon/block/"), r.text
+    assert r.status_code == 303 and r.headers["location"].startswith("/darpan/block/"), r.text
     return int(r.headers["location"].rsplit("/", 1)[1])
 
 
@@ -70,11 +70,11 @@ def test_block_request_is_pending_until_admin_approves(fw):
     an, ad = client("rv-analyst"), client("rv-admin")
     bid = request(an)
     assert status(bid)["status"] == "pending" and not fw.added
-    page = an.get(f"/netmon/block/{bid}").text
+    page = an.get(f"/darpan/block/{bid}").text
     assert "Exact change" in page and "Apply block" not in page          # analysts see the preview, not the approve form
-    assert an.post(f"/netmon/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(an)}).status_code == 403
-    assert "Apply block" in ad.get(f"/netmon/block/{bid}").text
-    r = ad.post(f"/netmon/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(ad)}, follow_redirects=False)
+    assert an.post(f"/darpan/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(an)}).status_code == 403
+    assert "Apply block" in ad.get(f"/darpan/block/{bid}").text
+    r = ad.post(f"/darpan/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(ad)}, follow_redirects=False)
     assert r.status_code in (200, 303)
     s = status(bid)
     assert s["status"] == "applied" and s["requested_by"] == "rv-analyst" and s["approved_by"] == "rv-admin"
@@ -84,19 +84,19 @@ def test_block_request_is_pending_until_admin_approves(fw):
 def test_block_apply_needs_typed_address_and_csrf(fw):
     ad = client("rv-admin")
     bid = request(ad)
-    assert ad.post(f"/netmon/block/{bid}/apply", data={"confirm": "45.83.64.21", "csrf": tok(ad)}).status_code == 400
-    assert ad.post(f"/netmon/block/{bid}/apply", data={"confirm": TARGET, "csrf": "x"}).status_code in (400, 403)
+    assert ad.post(f"/darpan/block/{bid}/apply", data={"confirm": "45.83.64.21", "csrf": tok(ad)}).status_code == 400
+    assert ad.post(f"/darpan/block/{bid}/apply", data={"confirm": TARGET, "csrf": "x"}).status_code in (400, 403)
     assert status(bid)["status"] == "pending" and not fw.added
 
 
 def test_viewer_cannot_request_and_rejected_request_never_applies(fw):
     v, ad = client("rv-viewer"), client("rv-admin")
     site = web.cfg.sites[0]["id"]
-    assert v.post("/netmon/blocks", data={"address": TARGET, "reason": "x", "sites": [site], "csrf": tok(v)}).status_code == 403
+    assert v.post("/darpan/blocks", data={"address": TARGET, "reason": "x", "sites": [site], "csrf": tok(v)}).status_code == 403
     bid = request(ad)
-    ad.post(f"/netmon/block/{bid}/remove", data={"csrf": tok(ad)})
+    ad.post(f"/darpan/block/{bid}/remove", data={"csrf": tok(ad)})
     assert status(bid)["status"] == "rejected"
-    assert ad.post(f"/netmon/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(ad)}).status_code == 200
+    assert ad.post(f"/darpan/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(ad)}).status_code == 200
     assert status(bid)["status"] == "rejected" and not fw.added
 
 
@@ -104,17 +104,17 @@ def test_requester_admin_can_approve_own_request(fw):
     """Documented behaviour: approval is a confirmation step, not two-person control (docs/BLOCKING.md)."""
     ad = client("rv-admin2")
     bid = request(ad)
-    ad.post(f"/netmon/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(ad)})
+    ad.post(f"/darpan/block/{bid}/apply", data={"confirm": TARGET, "csrf": tok(ad)})
     s = status(bid)
     assert s["status"] == "applied" and s["requested_by"] == s["approved_by"] == "rv-admin2"
 
 
 def test_coverage_page_renders_for_viewer_and_admin():
-    v = client("rv-viewer").get("/netmon/coverage")
+    v = client("rv-viewer").get("/darpan/coverage")
     assert v.status_code == 200
     assert "Source health" in v.text and "What is visible" in v.text and "Payload content" in v.text
     assert "Health alert thresholds" not in v.text                       # thresholds are admin only
-    a = client("rv-admin").get("/netmon/coverage")
+    a = client("rv-admin").get("/darpan/coverage")
     assert a.status_code == 200 and "Health alert thresholds" in a.text
 
 
@@ -129,7 +129,7 @@ def test_finding_page_shows_evidence_baseline_and_next_steps():
          json.dumps(["Check which process on 10.40.0.8 opens these connections"]), "SrcAddr = 10.40.0.8"))
     web.conn.commit()
     try:
-        t = client("rv-viewer").get(f"/netmon/alert/{cur.lastrowid}").text
+        t = client("rv-viewer").get(f"/darpan/alert/{cur.lastrowid}").text
     finally:   # an open medium finding with a peer would make later map tests query ClickHouse
         web.conn.execute("UPDATE alerts SET status='closed' WHERE id=?", (cur.lastrowid,))
         web.conn.commit()

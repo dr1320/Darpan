@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from netmon import geoblocks as gb
+from darpan import geoblocks as gb
 
 OURS = [ipaddress.ip_network(n) for n in ("10.40.0.0/24", "203.0.113.176/28")]
 SITE = {"id": "site-a", "name": "Site A"}

@@ -1,5 +1,5 @@
 {
- "$comment": "The authoritative m0nitor roadmap and feature inventory. Each feature records implementation, testing, readiness and release separately; see docs/roadmap-methodology.md. scripts/dev_status.py validates it and generates docs/ROADMAP.md, ROADMAP.md, docs/vendor-compatibility.md, docs/dev-status.json, the status cards, the badges and the README status block. Change an item in the same commit as the work, then run python3 scripts/dev_status.py.",
+ "$comment": "The authoritative Darpan roadmap and feature inventory. Each feature records implementation, testing, readiness and release separately; see docs/roadmap-methodology.md. scripts/dev_status.py validates it and generates docs/ROADMAP.md, ROADMAP.md, docs/vendor-compatibility.md, docs/dev-status.json, the status cards, the badges and the README status block. Change an item in the same commit as the work, then run python3 scripts/dev_status.py.",
  "schema": 2,
  "asOf": "2026-12-28",
  "categories": [
@@ -232,7 +232,7 @@
    "testing": "verified",
    "evidence": "production",
    "readiness": "ready",
-   "note": "Host firewall rendered from the configured sites (netmon-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only. v2.00 adds synthetic tests for configuration permissions and Caddy rollback. No live validation."
+   "note": "Host firewall rendered from the configured sites (darpan-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only. v2.00 adds synthetic tests for configuration permissions and Caddy rollback. No live validation."
   },
   {
    "id": "col.multi-site",
@@ -1357,7 +1357,7 @@
   {
    "id": "al.block",
    "category": "alerting",
-   "title": "Approval-gated blocking through m0nitor's own alias",
+   "title": "Approval-gated blocking through Darpan's own alias",
    "release": "current",
    "implementation": "complete",
    "testing": "verified",
@@ -2115,7 +2115,7 @@
    "kind": "verification",
    "release": "current",
    "progress": "not_started",
-   "note": "m0nitor stays pre-release until these are met."
+   "note": "Darpan stays pre-release until these are met."
   }
  ],
  "vendors": [

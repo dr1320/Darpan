@@ -1,20 +1,20 @@
-# Local overrides for netmon (do not edit upstream docker-compose.yml).
+# Local overrides for Darpan (do not edit upstream docker-compose.yml).
 services:
   clickhouse:
     # VM CPU lacks AVX2; ClickHouse >=26.6 needs x86-64-v3. Remove after
     # switching the Proxmox CPU type to x86-64-v3/host.
     image: clickhouse/clickhouse-server:26.3
     volumes:
-      # Memory limit below the host's RAM so the kernel never has to kill it (m0nitor v1.81).
-      - ./clickhouse/netmon-memory.xml:/etc/clickhouse-server/config.d/netmon-memory.xml:ro
+      # Memory limit below the host's RAM so the kernel never has to kill it (Darpan v1.81).
+      - ./clickhouse/darpan-memory.xml:/etc/clickhouse-server/config.d/darpan-memory.xml:ro
   akvorado-inlet:
     # NetFlow/IPFIX/sFlow. Host firewall (DOCKER-USER) limits sources to exporters.
     ports: !override
-      # BEGIN netmon-ports
+      # BEGIN darpan-ports
       - 2055:2055/udp
       - 4739:4739/udp
       - 6343:6343/udp
-      # END netmon-ports
+      # END darpan-ports
   akvorado-outlet:
     ports: !reset []
   traefik:
@@ -34,7 +34,7 @@ services:
   # Security: upstream images plus Alpine package updates (brotli, libexpat, ...) until upstream rebuilds them.
   # Refresh when a scan shows fixable CVEs: docker compose build --pull kafka geoip && docker compose up -d kafka geoip
   kafka:
-    image: netmon/kafka:4.3.2-patched
+    image: darpan/kafka:4.3.2-patched
     build:
       context: .
       dockerfile_inline: |
@@ -43,7 +43,7 @@ services:
         RUN apk upgrade --no-cache
         USER appuser
   geoip:
-    image: netmon/ipinfo-geoipupdate:patched
+    image: darpan/ipinfo-geoipupdate:patched
     build: !override
       context: .
       dockerfile_inline: |

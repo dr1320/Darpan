@@ -4,7 +4,7 @@ import ipaddress
 import random
 from datetime import datetime, timezone
 
-from netmon.logingest import _ch_ts, v6
+from darpan.logingest import _ch_ts, v6
 
 
 def old_v6(ip):

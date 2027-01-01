@@ -4,8 +4,8 @@ If ClickHouse stores an insert but the reply is lost (a timeout), the ingest ret
 insert carries an insert_deduplication_token derived from the lines' origin and content, and the ingest tables keep
 a deduplication window, so ClickHouse drops the retry instead of storing it twice.
 
-The unit tests need nothing. The ClickHouse tests run only when NETMON_TEST_CH_URL points at a throwaway ClickHouse
-(CI starts one, see tests/test_nat_scenarios.py). They use their own database `dedupt`, never `netmon`.
+The unit tests need nothing. The ClickHouse tests run only when DARPAN_TEST_CH_URL points at a throwaway ClickHouse
+(CI starts one, see tests/test_nat_scenarios.py). They use their own database `dedupt`, never `darpan`.
 """
 import json
 import os
@@ -15,10 +15,10 @@ import time
 import httpx
 import pytest
 
-from netmon import logingest, schema, zeek
+from darpan import logingest, schema, zeek
 
-URL = os.environ.get("NETMON_TEST_CH_URL", "")
-needs_ch = pytest.mark.skipif(not URL, reason="needs NETMON_TEST_CH_URL (throwaway ClickHouse)")
+URL = os.environ.get("DARPAN_TEST_CH_URL", "")
+needs_ch = pytest.mark.skipif(not URL, reason="needs DARPAN_TEST_CH_URL (throwaway ClickHouse)")
 
 
 class Recorder:
@@ -110,11 +110,11 @@ def test_dedup_tables_cover_every_ingest_table_and_view_target():
     assert set(schema.DEDUP_TABLES) <= set(schema.TABLES)
     assert "dns_resolved" not in schema.DEDUP_TABLES          # written without tokens by dnsresolve
     for name, ddl in schema.TABLES.items():                    # a view fed by a deduplicated table must dedupe too
-        m = re.search(r"MATERIALIZED VIEW .* TO netmon\.(\w+) .* FROM netmon\.(\w+)", " ".join(ddl.split()))
+        m = re.search(r"MATERIALIZED VIEW .* TO darpan\.(\w+) .* FROM darpan\.(\w+)", " ".join(ddl.split()))
         if m and m.group(2) in schema.DEDUP_TABLES:
             assert m.group(1) in schema.DEDUP_TABLES, name
     for t in schema.DEDUP_TABLES:
-        assert any(f"netmon.{t} MODIFY SETTING non_replicated_deduplication_window" in s for s in schema.MIGRATIONS)
+        assert any(f"darpan.{t} MODIFY SETTING non_replicated_deduplication_window" in s for s in schema.MIGRATIONS)
 
 
 # ------------------------------------------------------------------------------------------- real ClickHouse
@@ -134,7 +134,7 @@ class LostReply:
         self.lose, self.c = lose, httpx.Client(timeout=30)
 
     def post(self, url, params, content):
-        params = {**params, "query": params["query"].replace("INSERT INTO netmon.", "INSERT INTO dedupt.")}
+        params = {**params, "query": params["query"].replace("INSERT INTO darpan.", "INSERT INTO dedupt.")}
         r = self.c.post(url, params=params, content=content)
         if self.lose and r.status_code == 200:
             self.lose -= 1
@@ -145,11 +145,11 @@ class LostReply:
 @pytest.fixture(scope="module")
 def chdb():
     if not URL:
-        pytest.skip("needs NETMON_TEST_CH_URL (throwaway ClickHouse)")
+        pytest.skip("needs DARPAN_TEST_CH_URL (throwaway ClickHouse)")
     raw("DROP DATABASE IF EXISTS dedupt")
     raw("CREATE DATABASE dedupt")
-    for sql in [s for s in schema.statements() if s != "CREATE DATABASE IF NOT EXISTS netmon"]:
-        raw(sql.replace("netmon.", "dedupt."))
+    for sql in [s for s in schema.statements() if s != "CREATE DATABASE IF NOT EXISTS darpan"]:
+        raw(sql.replace("darpan.", "dedupt."))
     yield
     raw("DROP DATABASE IF EXISTS dedupt")
 

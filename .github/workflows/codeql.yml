@@ -1,6 +1,6 @@
 name: codeql
 # CodeQL data-flow analysis (security-extended queries) of the Python backend, the browser JavaScript under
-# app/netmon/static and the GitHub Actions workflows. Results go to the repository's code-scanning alerts; the job
+# app/darpan/static and the GitHub Actions workflows. Results go to the repository's code-scanning alerts; the job
 # fails when the analysis itself fails. Repository default setup stays off: this workflow is the configuration.
 on:
   push:

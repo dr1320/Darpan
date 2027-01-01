@@ -2,7 +2,7 @@
 
 import pytest
 
-from netmon import identity as idn
+from darpan import identity as idn
 
 
 @pytest.fixture
@@ -146,7 +146,7 @@ def test_label_names_first_and_uses_site(cfg, c):
 
 
 def test_lease_time_parsing():
-    from netmon.discovery import _lease_time
+    from darpan.discovery import _lease_time
     assert _lease_time(1794005992) == 1794005992.0
     assert _lease_time("2026/11/06 10:00:00 UTC") == 1793959200.0
     assert _lease_time("junk") is None and _lease_time("") is None

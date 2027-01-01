@@ -11,8 +11,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: m0nitor version
-      description: Shown in the top bar of every page and at /netmon/healthz (for example v1.12).
+      label: Darpan version
+      description: Shown in the top bar of every page and at /darpan/healthz (for example v1.12).
     validations:
       required: true
   - type: dropdown

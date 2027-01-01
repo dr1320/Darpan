@@ -8,9 +8,9 @@ COPY requirements.lock requirements-dev.lock ./
 ARG DEV=0
 RUN if [ "$DEV" = 1 ]; then L=requirements-dev.lock; else L=requirements.lock; fi && pip install --no-cache-dir --require-hashes -r "$L"
 COPY CHANGELOG.md ./
-COPY netmon ./netmon
+COPY darpan ./darpan
 COPY tests ./tests
-RUN useradd -u 10001 -r -s /usr/sbin/nologin netmon
+RUN useradd -u 10001 -r -s /usr/sbin/nologin darpan
 USER 10001
 EXPOSE 8000
-CMD ["uvicorn", "netmon.web:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "darpan.web:app", "--host", "0.0.0.0", "--port", "8000"]

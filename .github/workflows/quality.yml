@@ -52,7 +52,7 @@ jobs:
         working-directory: app
         run: |
           "$RUNNER_TEMP/v/bin/mypy" --config-file /dev/null --ignore-missing-imports --no-incremental --cache-dir=/dev/null \
-            netmon > "$RUNNER_TEMP/mypy.txt" 2>&1 || true
+            darpan > "$RUNNER_TEMP/mypy.txt" 2>&1 || true
           rc=0; python3 ../scripts/mypy_ratchet.py "$RUNNER_TEMP/mypy.txt" > "$RUNNER_TEMP/ratchet.txt" || rc=$?
           cat "$RUNNER_TEMP/ratchet.txt"
           { echo "### Type check (mypy 2.4.1)"; echo; echo '```'; cat "$RUNNER_TEMP/ratchet.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -68,6 +68,6 @@ jobs:
       # (route handlers, template helpers called by name) are counted for review only.
       - name: vulture (unused and unreachable code)
         run: |
-          pipx run vulture==2.16 app/netmon scripts bench --min-confidence 80
-          n=$(pipx run vulture==2.16 app/netmon scripts bench --min-confidence 60 | wc -l || true)
+          pipx run vulture==2.16 app/darpan scripts bench --min-confidence 80
+          n=$(pipx run vulture==2.16 app/darpan scripts bench --min-confidence 60 | wc -l || true)
           echo "vulture: 0 findings at 80 % confidence; $n lower-confidence candidates (report only)" | tee -a "$GITHUB_STEP_SUMMARY"

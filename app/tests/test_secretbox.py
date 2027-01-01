@@ -5,8 +5,8 @@ import os
 
 import pytest
 
-from netmon import secretbox
-from netmon.auth import init as auth_init
+from darpan import secretbox
+from darpan.auth import init as auth_init
 
 
 @pytest.fixture
@@ -14,7 +14,7 @@ def box(tmp_path, monkeypatch):
     key = tmp_path / "keys" / "master.key"
     key.parent.mkdir()
     key.write_text(base64.b64encode(os.urandom(32)).decode())
-    monkeypatch.setenv("NETMON_MASTER_KEY_FILE", str(key))
+    monkeypatch.setenv("DARPAN_MASTER_KEY_FILE", str(key))
     monkeypatch.setattr(secretbox, "SECRETS_DIR", str(tmp_path / "secrets"))
     monkeypatch.setattr(secretbox, "DATA_DIR", str(tmp_path))
     secretbox.reset()
@@ -62,9 +62,9 @@ def test_migrate_seals_legacy_plaintext(box, tmp_path, conn):
     assert secretbox.migrate(conn)["sealed"] == 0                  # idempotent
     raw = conn.execute("SELECT config FROM channels").fetchone()[0]
     assert secretbox.is_sealed(raw) and "hooks.example" not in raw
-    from netmon.notify import channel_config
+    from darpan.notify import channel_config
     assert channel_config({"config": raw}) == {"url": "https://hooks.example/abc"}
-    from netmon import auth
+    from darpan import auth
     stored = conn.execute("SELECT totp_secret FROM users").fetchone()[0]
     assert secretbox.is_sealed(stored) and auth.totp_secret_of(stored, "alice") == "JBSWY3DPEHPK3PXP"
     assert "sk-legacy" not in open(tmp_path / "secrets" / "openai_api_key").read()
@@ -87,7 +87,7 @@ def test_key_rotation_reseals_with_new_key(box, tmp_path, conn):
     assert secretbox.migrate(conn)["resealed"] == 1
     os.remove(str(box) + ".old")
     secretbox.reset()
-    from netmon import auth
+    from darpan import auth
     assert auth.totp_secret_of(conn.execute("SELECT totp_secret FROM users").fetchone()[0], "bob") == "SEED"
 
 
@@ -99,13 +99,13 @@ def test_lost_key_reports_unreadable_without_crashing(box, tmp_path, conn):
     box.write_text(secretbox.new_key_text())                       # key replaced, old one gone
     secretbox.reset()
     assert secretbox.migrate(conn)["unreadable"] == 1
-    from netmon.notify import channel_config
+    from darpan.notify import channel_config
     with pytest.raises(RuntimeError, match="cannot be decrypted"):
         channel_config(conn.execute("SELECT config FROM channels").fetchone())
 
 
 def test_fallback_key_in_data_dir(tmp_path, monkeypatch):
-    monkeypatch.setenv("NETMON_MASTER_KEY_FILE", str(tmp_path / "absent" / "master.key"))
+    monkeypatch.setenv("DARPAN_MASTER_KEY_FILE", str(tmp_path / "absent" / "master.key"))
     monkeypatch.setattr(secretbox, "DATA_DIR", str(tmp_path))
     secretbox.reset()
     try:
@@ -118,8 +118,8 @@ def test_fallback_key_in_data_dir(tmp_path, monkeypatch):
 
 
 def test_block_and_snmp_readers_accept_sealed_files(box, tmp_path):
-    from netmon.block import read_key
-    from netmon.counters import auth_args
+    from darpan.block import read_key
+    from darpan.counters import auth_args
     k = secretbox.write_file(str(tmp_path / "secrets" / "s1-block.key"), "key=AAA\nsecret=BBB")
     assert read_key(k) == ("AAA", "BBB")
     c = secretbox.write_file(str(tmp_path / "secrets" / "s1-snmp"), "public-ro")
@@ -160,7 +160,7 @@ def test_truncated_envelope_returns_none(box):
 
 
 def test_managed_secret_names_and_root(box, tmp_path):
-    from netmon import admin
+    from darpan import admin
     outside = tmp_path / "outside"
     outside.mkdir()
     for name in ("../outside/site-snmp", str(outside / "site-snmp"), "sub/site-snmp", "a\\site-snmp", ".", "..", ""):
@@ -175,7 +175,7 @@ def test_managed_secret_names_and_root(box, tmp_path):
 
 
 def test_managed_write_ignores_predictable_temp_and_preserves_original_on_error(box, tmp_path, monkeypatch):
-    from netmon import admin
+    from darpan import admin
     root = tmp_path / "secrets"
     root.mkdir()
     other = tmp_path / "other"
@@ -198,7 +198,7 @@ def test_managed_write_ignores_predictable_temp_and_preserves_original_on_error(
 
 def test_invalid_site_id_cannot_delete_secrets_or_change_sites(box, tmp_path, monkeypatch):
     from fastapi import HTTPException
-    from netmon import admin
+    from darpan import admin
     sid = "../other"
     target = tmp_path / "other-snmp"
     target.write_text("untouched")

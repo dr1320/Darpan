@@ -1,4 +1,4 @@
-# Investigating with m0nitor
+# Investigating with Darpan
 
 Every investigation page follows the same pattern: **summary → affected device → evidence → next action**. Devices are
 named by their friendly name first; IP address and site are secondary. Confidence is always written out (and explained),
@@ -162,7 +162,7 @@ progress.
 - each affected device (the device at the time) and firewall;
 - first and last contact, how many records, volume and direction;
 - a link to the records;
-- the indicator's list, source and confidence, when netmon first knew it and when it was published, and whether it
+- the indicator's list, source and confidence, when darpan first knew it and when it was published, and whether it
   is still valid;
 - **Create a finding** (analyst), to triage it or group it into an incident.
 
@@ -176,12 +176,12 @@ progress.
 gaps. Akvorado's long-term tables keep no addresses, so the hunt reaches back only as far as the raw traffic records.
 
 **Lists:** analysts add manual lists (plain or CSV: `value,confidence,published,valid_until`). Admins can add an
-**HTTPS feed** that netmon fetches on a schedule (size-limited). Indicators that disappear from a feed are kept but
+**HTTPS feed** that darpan fetches on a schedule (size-limited). Indicators that disappear from a feed are kept but
 marked inactive. Lists are deduplicated when hunting.
 
 ## Segmentation (v1.46)
 
-**Where:** **Internal devices → Segmentation**. This is monitoring only: netmon never changes firewall rules.
+**Where:** **Internal devices → Segmentation**. This is monitoring only: darpan never changes firewall rules.
 
 1. **Groups:** address ranges per firewall (for example Guest Wi-Fi, IoT, Servers, Management). Mark a group
    *sensitive* to raise findings about it at high severity.
@@ -216,7 +216,7 @@ Switch the check off per firewall under *What to monitor → Segmentation checks
      Reply records tie these to the device, even behind a shared address.
    - **What uses it:** internal devices and internet clients. This is the **outage impact**.
 
-   Every row shows the service, records, last seen, when netmon first saw it, and a **confidence**. Confidence is
+   Every row shows the service, records, last seen, when darpan first saw it, and a **confidence**. Confidence is
    how many days of the period the dependency was seen, or how many 4-hour periods when you look at 24 hours.
    **New** marks dependencies first seen in the last 24 hours.
 3. **Confirm** the dependencies that are real and dismiss the rest. A confirmed dependency that was not seen in the
@@ -248,7 +248,7 @@ Only traffic that passes the firewall is visible: devices on the same switch or 
    - every internet probe was affected and the link was busy → a busy link;
    - every internet probe was affected, the link was not busy, and the firewall was fine → beyond the firewall;
    - the same, plus the **provider's first hop** was affected → *possibly a provider problem*. Without that probe,
-     netmon does not blame the provider;
+     darpan does not blame the provider;
    - only one target was affected → that destination or the path to it;
    - only DNS was affected → the DNS resolver;
    - a VPN probe was affected while internet probes were fine → the VPN tunnel or the remote site.
@@ -263,7 +263,7 @@ shows as a percentage.
 
 1. **Ask in plain English:** for example *Which devices talked to Russia in the last 7 days?*, *Blocked
    connections to 10.0.0.5 yesterday*, *Which devices looked up example.com this week?*, *High severity findings in
-   the last 30 days*. netmon interprets the question itself; nothing leaves the server. The page shows what it
+   the last 30 days*. darpan interprets the question itself; nothing leaves the server. The page shows what it
    understood under **Searching for** (data, period, filters, grouping), and lists any words it did not understand.
 2. **Change the filters** to adjust anything, or to search without a question.
 3. **Results** link to devices, remote addresses and findings. A shared public (NAT) address is labelled as
@@ -291,7 +291,7 @@ returns at most 200 rows.
 2. Each test shows **expected vs actual**:
    - *raised*: with the rule's own explanation;
    - *not raised*: with the likely reason. For example, the threshold is higher than the scenario, the rule or the
-     data source is switched off, netmon is still learning, a port forward makes the exposure intended, or an
+     data source is switched off, darpan is still learning, a port forward makes the exposure intended, or an
      exception or expected device would hide it (named, so you can check it).
 3. **Preview rule changes:** on *Settings → Alert rules*, change thresholds and press **Preview rule changes**
    instead of Save. The preview lists what changes, runs the matching scenarios with the current and the proposed

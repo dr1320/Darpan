@@ -1,6 +1,6 @@
 import time
 
-from netmon.detect import Detector, beacon_stats, exception_matches, robust_upper
+from darpan.detect import Detector, beacon_stats, exception_matches, robust_upper
 
 
 def test_beacon_stats_regular_vs_random():

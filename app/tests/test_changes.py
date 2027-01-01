@@ -2,8 +2,8 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from netmon import changes as chg
-from netmon.changes_views import summarize
+from darpan import changes as chg
+from darpan.changes_views import summarize
 
 NY = {"id": "site-a", "tz": "America/New_York"}
 
@@ -105,7 +105,7 @@ def test_volume_increase_has_values_and_comparison(cfg, conn):
                  vol_b=[{"l": "10.40.0.8", "in_b": 0, "out_b": 100 * 10 ** 6, "n": 5}])
     up = [x for x in res["items"] if x["kind"] == "upload"]
     assert len(up) == 1 and "9×" in up[0]["title"] and "900.0 MB" in up[0]["detail"] and "100.0 MB" in up[0]["detail"]
-    assert up[0]["confidence"] == "high" and up[0]["link"].startswith("/netmon/connections?")
+    assert up[0]["confidence"] == "high" and up[0]["link"].startswith("/darpan/connections?")
 
 
 def test_no_traffic_at_all_is_worded_plainly(cfg, conn):
@@ -130,7 +130,7 @@ def test_newly_observed_wording_history_and_shared_nat(cfg, conn):
 
 
 def test_expected_device_is_demoted_and_labelled(cfg, conn):
-    from netmon.core import EXPECTED_KEY, put_setting
+    from darpan.core import EXPECTED_KEY, put_setting
     put_setting(conn, EXPECTED_KEY, {"10.40.0.8": {"reason": "nightly backup", "by": "t"}}, "t")
     res, _ = run(cfg, conn, vol_a=[{"l": "10.40.0.8", "in_b": 0, "out_b": 900 * 10 ** 6, "n": 5},
                                    {"l": "10.40.0.9", "in_b": 0, "out_b": 900 * 10 ** 6, "n": 5}],

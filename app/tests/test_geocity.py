@@ -1,7 +1,7 @@
 """City-level GeoIP for map placement (synthetic locations; no real database)."""
 import os
 
-from netmon import geocity
+from darpan import geocity
 
 
 class FakeGeo:

@@ -1,6 +1,6 @@
 # Vendor compatibility matrix
 
-<!-- Generated from docs/roadmap.json and app/netmon/vendors.py by scripts/dev_status.py. -->
+<!-- Generated from docs/roadmap.json and app/darpan/vendors.py by scripts/dev_status.py. -->
 
 **1 of 24** device profiles are verified on a real device; 20 have a vendor parser that passes synthetic tests only; 3 are generic profiles (flows, SNMP, syslog stored and categorized by keyword, no firewall decisions).
 

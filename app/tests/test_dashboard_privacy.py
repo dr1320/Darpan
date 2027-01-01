@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
-from netmon import web  # noqa: F401  (load web before views for route registration)
-from netmon import admin, capacity, capacity_views, inventory, views
+from darpan import web  # noqa: F401  (load web before views for route registration)
+from darpan import admin, capacity, capacity_views, inventory, views
 
 MARKER = "synthetic-internal-detail"
 
@@ -50,7 +50,7 @@ class DashboardPrivacy(unittest.TestCase):
         second = {"id": "two", "name": "Second"}
         cached = {"alias": "geo", "alias_enabled": True, "countries": ["CA"], "rules": [], "aliases": []}
         with (patch.object(views, "_GEO", {}), patch.object(views, "cfg", all_sites=[first]) as config,
-              patch("netmon.block.enforcer", side_effect=OSError(MARKER)),
+              patch("darpan.block.enforcer", side_effect=OSError(MARKER)),
               patch.object(views, "get_state", side_effect=[(None, None), (None, None), (cached, 1)])):
             config.get.return_value = {}
             snapshot = views.geo_policy(first)
@@ -82,7 +82,7 @@ class DashboardPrivacy(unittest.TestCase):
         with (patch.object(views, "user_of", return_value=("tester", "admin")), patch.object(views.dash, "collection", side_effect=OSError(MARKER)),
               patch.object(views, "detector_status", return_value=status), patch.object(views, "get_state", return_value=({"error": MARKER}, None)),
               patch.object(views.os, "statvfs", return_value=SimpleNamespace(f_bavail=1, f_blocks=2)),
-              patch("netmon.admin.sources", return_value=sources),
+              patch("darpan.admin.sources", return_value=sources),
               patch.object(views, "page", side_effect=lambda req, title, body, *a, **kw: body)):
             body = views.settings_page(None)
         self.assertIn("Collection query failed.", body)
@@ -106,7 +106,7 @@ class DashboardPrivacy(unittest.TestCase):
         with (patch.object(inventory, "need_all_sites", return_value="tester"), patch.object(inventory, "check_csrf"),
               patch.object(inventory, "user_of", return_value=("tester", "admin")),
               patch.object(inventory, "save") as save, patch.object(inventory, "assign_role") as assign):
-            for handler, action, args in ((inventory.post_name, save, {"ip": "10.0.0.1", "back": "/netmon/settings/inventory#labels"}),
+            for handler, action, args in ((inventory.post_name, save, {"ip": "10.0.0.1", "back": "/darpan/settings/inventory#labels"}),
                                           (inventory.post_roles, assign, {"ips": "10.0.0.1"})):
                 with self.subTest(handler=handler.__name__):
                     action.side_effect = PermissionError(MARKER)
@@ -140,11 +140,11 @@ class DashboardPrivacy(unittest.TestCase):
             self.assertNotIn(MARKER, result["error"])
 
     def test_firewall_failures_do_not_persist_details(self):
-        from netmon import block
+        from darpan import block
         fw = Mock(spec=block.OPNsense, enabled=True)
         with (patch.object(inventory, "cfg", sites=[{"id": "test"}]), patch.object(block, "enforcer", return_value=fw),
               patch.object(inventory, "get_setting", return_value={}), patch.object(inventory, "put_setting"),
-              patch.object(inventory, "apply_assets"), patch("netmon.core.set_state") as state):
+              patch.object(inventory, "apply_assets"), patch("darpan.core.set_state") as state):
             for key, calls in (("test", [OSError(MARKER)]), ("test:nat", [{"rows": []}, OSError(MARKER)])):
                 with self.subTest(key=key):
                     fw._call.side_effect = calls
@@ -155,7 +155,7 @@ class DashboardPrivacy(unittest.TestCase):
 
     def test_device_capacity_preserves_device_but_redacts_error(self):
         device = {"id": "dev", "name": "synthetic"}
-        with (patch("netmon.devices.all_devices", return_value=[device]),
+        with (patch("darpan.devices.all_devices", return_value=[device]),
               patch.object(capacity_views.fwres, "device_capacity", side_effect=OSError(MARKER)),
               patch.object(capacity_views, "get_state", return_value=({}, None))):
             data = capacity_views.environment({k: {} for k in ("cpu", "mem", "events", "flows")}, {}, {})
@@ -195,7 +195,7 @@ class DashboardPrivacy(unittest.TestCase):
 
 class GeoPrivacy(unittest.TestCase):
     def test_database_errors_and_health_page_omit_details(self):
-        from netmon import geoblocks, geocity
+        from darpan import geoblocks, geocity
         country = geoblocks.Geo(path="/" + MARKER)
         with (patch.object(country, "_reader", side_effect=OSError(MARKER)),
               patch.object(geocity.GEO, "_reader", side_effect=OSError(MARKER)),
@@ -211,7 +211,7 @@ class GeoPrivacy(unittest.TestCase):
             self.assertIn("no city database", views.geo_sources())
 
     def test_metadata_failure_and_valid_attribution(self):
-        from netmon import geoblocks, geocity
+        from darpan import geoblocks, geocity
         meta = SimpleNamespace(database_type="fixture", build_epoch=86400)
         for source in (geocity.CityGeo(), geoblocks.Geo(path="/" + MARKER)):
             reader = Mock()
@@ -230,7 +230,7 @@ class GeoPrivacy(unittest.TestCase):
         import os
         import tempfile
         from pathlib import Path
-        from netmon import geocity
+        from darpan import geocity
         with (tempfile.TemporaryDirectory() as tmp, patch.object(geocity, "set_state") as save,
               patch.object(geocity, "get_state", return_value=(None, 0))):
             path = Path(tmp) / "city.mmdb"
@@ -245,7 +245,7 @@ class GeoPrivacy(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"last good fixture")
 
     def test_rule_list_failure_stays_unknown_in_cache(self):
-        from netmon import geoblocks
+        from darpan import geoblocks
         enforcer = Mock(side_effect=RuntimeError(MARKER))
         blocks = geoblocks.Blocks(None, None, None, enforcer)
         for _ in range(2):
@@ -256,7 +256,7 @@ class GeoPrivacy(unittest.TestCase):
         enforcer.assert_called_once()
 
     def test_legacy_refresh_error_is_private_during_backoff(self):
-        from netmon import geocity
+        from darpan import geocity
         previous = {"tried": 1790000000, "ok": False, "error": MARKER}
         with patch.object(geocity, "get_state", return_value=(previous, 0)):
             fetch = Mock()
@@ -269,12 +269,12 @@ class GeoPrivacy(unittest.TestCase):
 
 class IntelPrivacy(unittest.TestCase):
     def render(self, query_result, state, msg=""):
-        from netmon import intel
+        from darpan import intel
         with (patch.object(intel, "user_of", return_value=("viewer", "viewer")),
               patch.object(intel, "cfg", sites=[]), patch.object(intel, "tabs", return_value=""),
               patch.object(intel.tr, "settings", return_value={"url": "https://example.org"}),
               patch.object(intel.tr, "data", return_value=state), patch.object(intel.tr, "lookup", return_value=[]),
-              patch("netmon.access.ch_restrict", return_value=("query", {})),
+              patch("darpan.access.ch_restrict", return_value=("query", {})),
               patch.object(intel.ch, "query", side_effect=[query_result]) as query,
               patch.object(intel, "page", side_effect=lambda req, title, body, *a, **kw: body)):
             body = intel.intel_page(None, msg)
@@ -299,7 +299,7 @@ class IntelPrivacy(unittest.TestCase):
         self.assertIn("Fetched.", self.render([], {}, "fetched"))
 
     def test_admin_redirects_and_audit_hide_failure_details(self):
-        from netmon import intel
+        from darpan import intel
         with (patch.object(intel, "need", return_value="tester") as need, patch.object(intel, "check_csrf") as check,
               patch.object(intel, "audit") as audit, patch.object(intel.tr, "refresh", return_value={"error": MARKER}),
               patch.object(intel.tr, "save_settings", side_effect=ValueError(MARKER))):
@@ -310,25 +310,25 @@ class IntelPrivacy(unittest.TestCase):
                 need.assert_called_once_with(None, "admin")
                 check.assert_called_once_with(None, "token")
                 self.assertEqual(response.status_code, 303)
-                self.assertEqual(response.headers["location"], "/netmon/threat-intel?msg=" + code)
+                self.assertEqual(response.headers["location"], "/darpan/threat-intel?msg=" + code)
                 self.assertNotIn(MARKER, str(audit.call_args_list))
         audit.assert_called_once_with(intel.conn, "tester", "threatintel_refresh", {"ok": False})
 
     def test_successful_admin_actions_keep_status_and_audit(self):
-        from netmon import intel
+        from darpan import intel
         settings = {"interval_hours": 12}
         with (patch.object(intel, "need", return_value="tester"), patch.object(intel, "check_csrf"),
               patch.object(intel, "audit") as audit, patch.object(intel.tr, "refresh", return_value={"error": ""}),
               patch.object(intel.tr, "save_settings", return_value=settings)):
             response = intel.intel_settings(None, interval_hours="12", csrf="token")
-            self.assertEqual(response.headers["location"], "/netmon/threat-intel?msg=saved")
+            self.assertEqual(response.headers["location"], "/darpan/threat-intel?msg=saved")
             audit.assert_called_once_with(intel.conn, "tester", "threatintel_settings", settings)
             response = intel.intel_refresh(None, csrf="token")
-            self.assertEqual(response.headers["location"], "/netmon/threat-intel?msg=fetched")
+            self.assertEqual(response.headers["location"], "/darpan/threat-intel?msg=fetched")
             audit.assert_called_with(intel.conn, "tester", "threatintel_refresh", {"ok": True})
 
     def test_health_keeps_failure_and_degraded_states_private(self):
-        from netmon import health, threatradar
+        from darpan import health, threatradar
         with (patch.object(threatradar, "settings", return_value={"enabled": True, "interval_hours": 6}),
               patch.object(threatradar, "data") as data):
             for fetched, expected in [(0, "fail"), (time.time(), "warn")]:

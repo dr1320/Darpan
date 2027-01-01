@@ -1,8 +1,8 @@
 {
 	admin off
 }
-# NETMON_SITE: the monitor's address(es), e.g. "https://10.40.0.161, https://monitor.example.net" (set in .env)
-{$NETMON_SITE} {
+# DARPAN_SITE: the monitor's address(es), e.g. "https://10.40.0.161, https://monitor.example.net" (set in .env)
+{$DARPAN_SITE} {
 	tls internal
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -11,14 +11,14 @@
 		Referrer-Policy same-origin
 		-Server
 	}
-	# netmon app: login, session check and operator UI (the app enforces sessions itself)
-	@app path /login /logout /auth/* /netmon /netmon/*
+	# darpan app: login, session check and operator UI (the app enforces sessions itself)
+	@app path /login /logout /auth/* /darpan /darpan/*
 	handle @app {
 		reverse_proxy 127.0.0.1:8090 {
 			header_up -Remote-User
 		}
 	}
-	# landing page = netmon Overview (served at /), not Akvorado
+	# landing page = Darpan Overview (served at /), not Akvorado
 	handle / {
 		reverse_proxy 127.0.0.1:8090 {
 			header_up -Remote-User
