@@ -10,7 +10,7 @@ import os
 
 from playwright.sync_api import sync_playwright
 
-B, OUT = "http://localhost:8000", "docs/screenshots"
+B, OUT = os.environ.get("BASE_URL", "http://localhost:8000"), "docs/screenshots"
 SHOTS = []
 
 
