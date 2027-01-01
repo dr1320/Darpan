@@ -3,6 +3,15 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.14 — 2027-01-01
+
+### Changed
+- Rename the project from m0nitor (`netmon`) to Darpan (`darpan`), including the
+  visible UI brand, TOTP issuer, webhook signature header (`X-Darpan-Signature`),
+  Python package, HTTP routes (`/darpan/...`), ClickHouse database, container
+  and service names, host helpers, `DARPAN_*` environment variables, and
+  documentation.
+
 ## v2.13 — 2026-12-28
 
 ### Security

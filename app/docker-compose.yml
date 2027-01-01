@@ -1,7 +1,7 @@
 services:
   darpan-app:
     build: .
-    image: darpan-app:2.13   # = darpan/__init__.py __version__ (tests/test_version.py)
+    image: darpan-app:2.14   # = darpan/__init__.py __version__ (tests/test_version.py)
     restart: unless-stopped
     read_only: true
     group_add: ["10001"]
