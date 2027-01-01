@@ -129,7 +129,7 @@ helpers), then [configure your firewall](docs/opnsense-setup.md) and run Setting
 
 | Status | Devices | What works |
 |---|---|---|
-| **VERIFIED** | OPNsense (26.x) | everything on this page: NetFlow (per-host after NAT), filterlog, Suricata EVE, Unbound, audit/VPN/gateway logs, live GeoIP policy and inventory via API, blocking |
+| **VERIFIED** | OPNsense (26.x) / [DURG-FW](https://github.com/dr1320/durg-fw) | everything on this page: NetFlow (per-host after NAT), filterlog, Suricata EVE, Unbound, audit/VPN/gateway logs, live GeoIP policy and inventory via API, blocking |
 | **PARTIAL** | pfSense, FortiGate, PAN-OS, Cisco ASA / FTD / IOS-XE, Meraki MX, Juniper SRX, MikroTik, UniFi, EdgeOS, VyOS, Linux nftables/iptables, OpenWrt, DD-WRT, SonicWall, Sophos, WatchGuard, Check Point, Huawei | flows, SNMP and a vendor log parser tested with synthetic fixtures from the vendor's documented format — **not yet validated on hardware**; blocking only on pfSense |
 | **GENERIC** | HPE Aruba, TP-Link Omada, any other router or switch | NetFlow/IPFIX/sFlow, SNMP, syslog stored and keyword-categorized; no firewall decisions |
 
