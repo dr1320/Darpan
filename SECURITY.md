@@ -1,12 +1,12 @@
 # Security policy
 
 ## Supported versions
-m0nitor is pre-release. Security fixes go into the latest version only (see the version in the app's top bar or
+Darpan is pre-release. Security fixes go into the latest version only (see the version in the app's top bar or
 `/netmon/healthz`, and the [changelog](CHANGELOG.md)).
 
 ## Reporting
 Report vulnerabilities privately through GitHub: **Security → Report a vulnerability** on this repository
-(<https://github.com/agit8or1/m0nitor/security/advisories/new>), not in public issues. Please include the affected
+(<https://github.com/dr1320/Darpan/security/advisories/new>), not in public issues. Please include the affected
 version, impact and reproduction steps. Do not include real network data, credentials or captures.
 
 ## Design rules the code follows

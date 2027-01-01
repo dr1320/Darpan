@@ -186,7 +186,7 @@ def _cpuinfo():
 
 
 def server_inventory(ch=None, manual=None):
-    """CPU, memory, disk, network, virtualization and limits of the machine running m0nitor. Each field labelled."""
+    """CPU, memory, disk, network, virtualization and limits of the machine running Darpan. Each field labelled."""
     manual = manual or {}
     hi = hostinfo()
     cpus = _cpuinfo()

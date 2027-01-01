@@ -78,7 +78,7 @@ def totp_secret_of(stored, username: str):
     return secretbox.reveal(stored, "totp:" + username) if stored else None
 
 
-def totp_uri(secret: str, username: str, issuer="netmon") -> str:
+def totp_uri(secret: str, username: str, issuer="Darpan") -> str:
     return f"otpauth://totp/{quote(issuer)}:{quote(username)}?secret={secret}&issuer={quote(issuer)}&algorithm=SHA1&digits=6&period=30"
 
 

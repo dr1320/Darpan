@@ -183,7 +183,7 @@ INSPECT = {
                      "tracking level 'full'. The exporter address must be {EXIP}.",
         "lan_return": "softflowd on WAN only (capture mode, the default) never exports the LAN side, so this is not possible "
                       "for this profile as configured. A second softflowd instance on the LAN interface is not validated "
-                      "with m0nitor yet (docs/field-validation.md); until then shared-NAT uploads stay 'wan_only'.",
+                      "with Darpan yet (docs/field-validation.md); until then shared-NAT uploads stay 'wan_only'.",
         "fw_logs": "Status → System Logs → Settings → Remote Logging: server {MON}:5514 (UDP), contents 'Firewall Events'. "
                    "Firewalls & sites → syslog source must be the sending address ({SYS}).",
         "nat": "Firewall → NAT → Outbound: enter the shared address(es) under Firewalls & sites ({NAT}). With WAN-only "

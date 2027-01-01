@@ -62,7 +62,7 @@ def test_snmpv3_credentials_stored_as_secret_not_in_settings():
     a = client("admin", ADMINPW)
     form = {**BASE, "did": "sw-v3", "vendor": "aruba", "exporter_ip": "192.0.2.31", "syslog_source": "", "flow_netflow_v9": "",
             "flow_sflow": "1", "snmp_host": "192.0.2.31", "snmp_version": "v3", "snmp_ifs": "uplink=49",
-            "snmp_user": "m0nitor", "snmp_auth_pass": "auth-passphrase-1", "snmp_priv_pass": "priv-passphrase-2"}
+            "snmp_user": "darpan", "snmp_auth_pass": "auth-passphrase-1", "snmp_priv_pass": "priv-passphrase-2"}
     r = post(a, "/netmon/settings/devices/add", form)
     assert r.status_code == 303 and "Not" not in r.headers["location"], r.headers["location"]
     stored = json.dumps(get_setting(web.conn, devices.DEV_KEY))

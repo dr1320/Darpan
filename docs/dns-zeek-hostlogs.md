@@ -16,7 +16,7 @@ No agents are deployed to other hosts by this project.
 
 ## Names for remote addresses (FQDN)
 
-Resolver logs carry names, not answers. With the query log arriving, m0nitor asks the same resolver for each A/AAAA
+Resolver logs carry names, not answers. With the query log arriving, Darpan asks the same resolver for each A/AAAA
 name a host looked up. By default that's the firewall that sends the log; set another resolver per firewall under
 Settings → Firewalls & sites → DNS. It records the answers in `netmon.dns_resolved` (same retention as DNS events).
 A caching resolver normally returns the answer the host got, so Connections and the server pages show the name under

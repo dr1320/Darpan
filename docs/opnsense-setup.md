@@ -1,8 +1,8 @@
 # OPNsense setup
 
-Menu paths verified on OPNsense 26.7.x. These are done by an administrator in the firewall GUI — m0nitor never changes
+Menu paths verified on OPNsense 26.7.x. These are done by an administrator in the firewall GUI — Darpan never changes
 them. Settings → Data sources shows the same steps with your monitor's address filled in, and the Coverage page shows
-which telemetry is arriving. (m0nitor writes to a firewall only through its own block alias and auto-response
+which telemetry is arriving. (Darpan writes to a firewall only through its own block alias and auto-response
 objects, and only when you enable those features — see [BLOCKING.md](BLOCKING.md).)
 
 1. **NetFlow** — Reporting → NetFlow: listening interfaces WAN + LAN (or LAN bridge); WAN interfaces (egress only) WAN;

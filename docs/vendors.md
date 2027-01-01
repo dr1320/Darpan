@@ -1,6 +1,6 @@
 # Device compatibility
 
-m0nitor monitors any device that sends standard telemetry, and parses vendor-specific logs where a parser exists.
+Darpan monitors any device that sends standard telemetry, and parses vendor-specific logs where a parser exists.
 This page is generated from the device profiles in [`app/netmon/vendors.py`](../app/netmon/vendors.py);
 `tests/test_vendors.py` fails if the table below and the code disagree.
 
@@ -55,7 +55,7 @@ sFlow v5 on 6343. Only registered device addresses are let through the host fire
   netfilter lines without an action prefix, generic devices) never produces block counts; a flow-only device never
   does either.
 - **Enforcement** = an adapter exists for approval-gated blocking. Every other device is monitoring only, and
-  m0nitor never uses NetFlow/syslog as a control channel.
+  Darpan never uses NetFlow/syslog as a control channel.
 
 ## Test coverage
 
@@ -131,7 +131,7 @@ nftables log prefixes [ipv4-NAM-filter-default-D]. Syslog syntax changed in 1.5 
 
 ### Linux nftables / iptables (`linux`) — PARTIAL
 
-Kernel netfilter log lines (IN= OUT= SRC= DST= ...). The action is taken from the log prefix only (e.g. 'm0nitor DROP: '); without one it is unknown. Flows via softflowd/pmacct, sFlow via hsflowd.
+Kernel netfilter log lines (IN= OUT= SRC= DST= ...). The action is taken from the log prefix only (e.g. 'darpan DROP: '); without one it is unknown. Flows via softflowd/pmacct, sFlow via hsflowd.
 
 ### OpenWrt (`openwrt`) — PARTIAL
 

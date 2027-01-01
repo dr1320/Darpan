@@ -1,6 +1,6 @@
 # Configuration
 
-m0nitor has three places for settings. Most day-to-day settings live in the UI.
+Darpan has three places for settings. Most day-to-day settings live in the UI.
 
 | Where | What | Notes |
 |---|---|---|

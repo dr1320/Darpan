@@ -457,7 +457,7 @@ def register(app):
 <section class="card"><div class="card-h"><h2>Devices</h2><span class="muted small">"Receiving" is evidence from the last 15 minutes; unknown is not zero</span></div>
 <table class="tbl"><thead><tr><th>Device</th><th>Profile</th><th>Telemetry</th><th>Syslog parser coverage (since start)</th></tr></thead><tbody>{rows}</tbody></table>
 <p class="muted small">Profile status: VERIFIED = validated on a real device; PARTIAL = vendor parser tested with synthetic fixtures from the vendor's documented format;
-GENERIC = flows, SNMP and generic syslog only. See <a href="https://github.com/agit8or1/m0nitor/blob/main/docs/vendors.md">docs/vendors.md</a>.</p></section>{add}"""
+GENERIC = flows, SNMP and generic syslog only. See <a href="https://github.com/dr1320/Darpan/blob/main/docs/vendors.md">docs/vendors.md</a>.</p></section>{add}"""
         return page(req, "Settings · Devices", body, "/netmon/settings", scoped=False)
 
     @app.get("/netmon/settings/devices/{did}", response_class=HTMLResponse)

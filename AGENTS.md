@@ -10,7 +10,7 @@ it, so the two cannot drift apart. Do not copy the standards into this file.
 ## Before you change anything
 
 - Read the existing code, tests and docs for the area you touch; follow its conventions and architecture.
-- Identify the security implications (section 1 of the standards) and the m0nitor-specific requirements (section 13):
+- Identify the security implications (section 1 of the standards) and the Darpan-specific requirements (section 13):
   per-user firewall restrictions, sealed monitoring credentials, passive-by-design firewall changes, parameterized SQL,
   explainable findings.
 - Work on a branch, never directly on `main`.

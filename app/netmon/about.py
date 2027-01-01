@@ -6,7 +6,7 @@ no scan output, and the server makes no outbound request to render it."""
 from fastapi import Request
 from fastapi.responses import HTMLResponse
 
-REPO_URL = "https://github.com/agit8or1/m0nitor"
+REPO_URL = "https://github.com/dr1320/Darpan"
 
 # (glyph, name, plain-language description); every entry is backed by a check or process in the repository
 PRACTICES = (

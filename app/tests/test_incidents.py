@@ -157,7 +157,7 @@ def test_pages_roles_escaping_and_export_audit():
     r = an.get(f"/netmon/incidents/{iid}/export.json")
     assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
     d = r.json()
-    assert d["format"] == "m0nitor-incident-1" and {f["id"] for f in d["findings"]} == {a, b} and "does not mean one caused" in d["note"]
+    assert d["format"] == "darpan-incident-1" and {f["id"] for f in d["findings"]} == {a, b} and "does not mean one caused" in d["note"]
     assert web.conn.execute("SELECT count(*) FROM audit WHERE action='incident_exported' AND user='analyst1'").fetchone()[0] >= 1
     s = alert(asset="10.50.7.9", subject="198.51.100.79")
     r = an.post("/netmon/incidents/new", data={"alert_id": s, "csrf": tok}, follow_redirects=False)

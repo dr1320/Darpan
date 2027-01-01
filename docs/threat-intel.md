@@ -1,6 +1,6 @@
 # Threat intelligence
 
-m0nitor can read the public [ExploitHound Threat Radar](https://exploithound.com/threat-radar/): CVE intelligence
+Darpan can read the public [ExploitHound Threat Radar](https://exploithound.com/threat-radar/): CVE intelligence
 built from the CISA Known Exploited Vulnerabilities catalog, FIRST EPSS and the CVE Program. It is **enrichment only**.
 The radar lists vulnerabilities, not addresses, so it never marks traffic as malicious and no finding depends on it.
 

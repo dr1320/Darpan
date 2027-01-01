@@ -80,13 +80,13 @@
           i.disk_type?.label, i.disk_type?.note],
         ["Network", nic || "unknown", i.nics?.label, i.nics?.note],
         ["Virtualization", i.hypervisor?.value || "unknown", i.hypervisor?.label, i.hypervisor?.note],
-        ["Limits for m0nitor", limits(i.container_limits?.value), i.container_limits?.label, i.container_limits?.note],
+        ["Limits for Darpan", limits(i.container_limits?.value), i.container_limits?.label, i.container_limits?.note],
         ["Host helper", i.host_helper?.value != null ? `updated ${ago(i.host_helper.value)}` : "not installed", i.host_helper?.label, i.host_helper?.note]];
       const now = [["CPU (P95 / avg)", `${pct(o.cpu.p95)} / ${pct(o.cpu.avg)}`, o.cpu.label], ["RAM in use (P95)", pct(o.mem.p95), o.mem.label],
         ["Disk used", pct(1 - (i.clickhouse_disk_free?.value || 0) / (i.clickhouse_disk_total?.value || 1)), i.clickhouse_disk_total?.label],
         ["Disk busy (P95)", pct(o.io_util.p95), o.io_util.label, o.block_device ? `device ${o.block_device}` : ""]];
       const fix = admin ? el("details", {}, el("summary", { text: "Correct detected values" }), correctForm(i)) : null;
-      return card("Current m0nitor server", "installed resources and what m0nitor can actually use", gradeBox(ov.grade),
+      return card("Current Darpan server", "installed resources and what Darpan can actually use", gradeBox(ov.grade),
         el("div", { class: "grid2 even" }, el("div", {}, kv(lines)), el("div", {}, kv(now),
           el("p", { class: "row" }, el("button", { text: "Recalculate now", title: "Re-read hardware and re-measure (results are otherwise cached for 5 minutes)" }), " ", el("span", { class: "muted small", text: o.hardware_change?.mode === "projected" ? `CPU and memory projected from the previous hardware (${o.hardware_change.before.vcpus} → ${o.hardware_change.after.vcpus} vCPU, ${fmtBytes(o.hardware_change.before.ram_bytes)} → ${fmtBytes(o.hardware_change.after.ram_bytes)} RAM) until ${fmtTime(o.hardware_change.ready_at)}, when 6 hours on the new hardware have been measured` : o.hardware_change ? `measured over ${dur(o.window.t1 - o.window.resources_t0)} since the hardware change (${o.hardware_change.before.vcpus} → ${o.hardware_change.after.vcpus} vCPU, ${fmtBytes(o.hardware_change.before.ram_bytes)} → ${fmtBytes(o.hardware_change.after.ram_bytes)} RAM); workload over ${win(o.window)}` : `measured over ${win(o.window)}` })))), fix);
     }
@@ -152,7 +152,7 @@
       const reset = el("button", { text: "Reset fields to live observations", onclick: () => { st.inputs = {}; st.labels = {}; render(); } });
       const feats = Object.entries(c.features || {}).map(([k, on]) => el("span", { class: `chip ${on ? "on" : ""}`, text: `${on ? "✓" : "○"} ${k.replace("_", " ")}` }));
       const advNote = adv ? el("p", { class: "muted small", text: "Sampling, active timeout and packet rate are recorded with the plan and shown in the report; the storage and CPU outputs use the record rates, bytes per record and overhead entered here." }) : null;
-      return card(adv ? "Advanced / manual settings" : "Existing installation — measured load", `Source: this m0nitor installation · window: ${win(o.window)}`,
+      return card(adv ? "Advanced / manual settings" : "Existing installation — measured load", `Source: this Darpan installation · window: ${win(o.window)}`,
         el("div", { class: "row" }, ws, custom), el("div", { class: "wrap" }, mt),
         el("p", { class: "muted small", text: "Averages exclude telemetry gaps (≥10 empty minutes) and time before collection started; short quiet periods count as zero. Peaks are the busiest 1-minute rate, not an instantaneous value." }),
         el("h3", { text: "Calculator inputs" }), el("div", { class: "wrap" }, ft), advNote, el("p", { class: "row" }, reset, analyst ? el("button", { text: "Save plan", onclick: save }) : null),
@@ -268,7 +268,7 @@
         el("td", { text: d.flows?.avg != null ? num(d.flows.avg) : "—" }), el("td", { text: d.events?.avg != null ? num(d.events.avg, 1) : "—" }),
         el("td", { class: "small", text: (d.sources || []).map(([l, s2]) => `${s2 || "?"} (${l})`).join(", ") || "no hardware data yet" })));
       return card("Monitoring environment", v.note,
-        kv([["m0nitor server", `${s.cpus} vCPU · ${fmtBytes(s.ram)} · ${fmtBytes(s.disk)} ${s.disk_type || ""}`, "MEASURED"],
+        kv([["Darpan server", `${s.cpus} vCPU · ${fmtBytes(s.ram)} · ${fmtBytes(s.disk)} ${s.disk_type || ""}`, "MEASURED"],
           ["Central load", `CPU ${pct(s.cpu_p95)} P95 · RAM ${pct(s.mem_p95)} P95`, "MEASURED"],
           ["Total ingestion", `${num(v.totals.flows_avg)} flow records/s avg (${num(v.totals.flows_p95)} P95) · ${num(v.totals.events_avg, 1)} log events/s avg (${num(v.totals.events_p95, 1)} P95)`, "MEASURED"],
           ["First likely bottleneck", s.bottleneck?.resource ? `${s.bottleneck.resource.replace("_", " ")} at ~${num(s.bottleneck.multiplier, 1)}× today's workload` : "not estimable yet", s.bottleneck?.resource ? "ESTIMATED" : "UNKNOWN"]]),
@@ -277,7 +277,7 @@
     function findingsCard(ov) {
       return card("Forecasts and recommendations", "only statements backed by measurements or documented calculations",
         ov.forecasts.length ? el("ul", { class: "findings" }, ov.forecasts.map((f) => el("li", { class: f.level }, lab(f.label), " ", f.text, el("div", { class: "muted small", text: f.basis })))) : el("p", { class: "muted", text: "Nothing to report." }),
-        ov.benchmarks.length ? el("p", { class: "small" }, `Benchmark results on file: ${ov.benchmarks.map((b) => b.id).join(", ")}. `, el("a", { href: "https://github.com/agit8or1/m0nitor/blob/main/docs/performance-benchmarks.md", text: "How they were measured" })) :
+        ov.benchmarks.length ? el("p", { class: "small" }, `Benchmark results on file: ${ov.benchmarks.map((b) => b.id).join(", ")}. `, el("a", { href: "https://github.com/dr1320/Darpan/blob/main/docs/performance-benchmarks.md", text: "How they were measured" })) :
           el("p", { class: "muted small", text: "No benchmark results on this server. Capacity estimates without a measurable CPU model stay unknown; bench/bench.py measures this hardware in an isolated stack (docs/performance-benchmarks.md)." }));
     }
     function calibCard(ov) {
@@ -391,7 +391,7 @@
         el("h3", { text: "Impact of enabling or changing telemetry" }), el("div", { class: "wrap" }, imp),
         el("p", { class: "muted small", text: "Bandwidth is computed from measured rates and record sizes. Firewall CPU and RAM overhead is shown only when measured on this device; otherwise it is insufficient information, never a guessed number." }),
         el("h3", { text: "Monitoring profiles" }), el("div", { class: "wrap" }, prof),
-        el("p", { class: "muted small", text: "Profiles are suggestions. m0nitor never changes firewall configuration or disables security features automatically." }));
+        el("p", { class: "muted small", text: "Profiles are suggestions. Darpan never changes firewall configuration or disables security features automatically." }));
     } catch (e) { errBox(box, e); }
   }
 })();

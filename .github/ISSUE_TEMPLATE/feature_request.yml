@@ -17,7 +17,7 @@ body:
     id: telemetry
     attributes:
       label: Telemetry it needs
-      description: Which source would provide the data (NetFlow, syslog, SNMP, firewall API, DNS, Zeek)? m0nitor only shows what telemetry can support.
+      description: Which source would provide the data (NetFlow, syslog, SNMP, firewall API, DNS, Zeek)? Darpan only shows what telemetry can support.
   - type: checkboxes
     id: checks
     attributes:

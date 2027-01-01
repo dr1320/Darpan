@@ -32,8 +32,8 @@ What it does **not** measure: UDP decoding, Kafka and the Akvorado outlet. A com
 ### `bench.py pipeline`: end to end, against an isolated stack
 
 ```sh
-sudo docker compose -f bench/stack/docker-compose.yml up -d          # isolated stack (project m0nitor-bench)
-sudo python3 bench/bench.py pipeline --clickhouse-container m0nitor-bench-clickhouse-1 --i-confirm-isolated-stack \
+sudo docker compose -f bench/stack/docker-compose.yml up -d          # isolated stack (project darpan-bench)
+sudo python3 bench/bench.py pipeline --clickhouse-container darpan-bench-clickhouse-1 --i-confirm-isolated-stack \
         [--kind netflow9] [--rates 1000,2000,4000,8000,16000,32000,64000] [--step-seconds 60] [--settle 30]
 sudo docker compose -f bench/stack/docker-compose.yml down -v        # remove it and its data
 ```

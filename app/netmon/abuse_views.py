@@ -144,7 +144,7 @@ def _settings_card(req, csrf):
 
 
 def _ca_pem():
-    """m0nitor's own certificate authority (Caddy's internal CA), when the operator copied its public certificate to
+    """Darpan's own certificate authority (Caddy's internal CA), when the operator copied its public certificate to
     feed_ca_file: shown in the setup guide so the firewall can trust this server. Never shown if the file holds
     anything but certificates (a private key copied by mistake)."""
     path = str(cfg.get("feed_ca_file") or "/data/feed-ca.crt")
@@ -174,21 +174,21 @@ def _guide(base, token):
           "/opt/netmon/caddy/data/caddy/pki/authorities/local/root.crt /opt/netmon/data/feed-ca.crt</code>. "
           "Skip this step if the monitor's address has a publicly trusted certificate.</p>")
     return f"""<details class="guide" {'open' if token else ''}><summary><b>Set up OPNsense to pull and block (step by step)</b></summary>
-<p class="small">The firewall pulls the lists itself; m0nitor never connects to it or changes its rules. The firewall keeps the last
+<p class="small">The firewall pulls the lists itself; Darpan never connects to it or changes its rules. The firewall keeps the last
 list it pulled, so blocking continues if this monitor is down.</p>
 <ol class="small">
 <li><b>Trust this monitor's certificate.</b> System → Trust → Authorities → + → <i>Import an existing Certificate Authority</i>,
-description <code>m0nitor local CA</code>. {ca}</li>
-<li><b>High-threat alias</b> (fast, small). Firewall → Aliases → +: name <code>m0nitor_high</code>, type <i>URL Table (IPs)</i>,
+description <code>Darpan local CA</code>. {ca}</li>
+<li><b>High-threat alias</b> (fast, small). Firewall → Aliases → +: name <code>darpan_high</code>, type <i>URL Table (IPs)</i>,
 refresh frequency 0 days 1 hour, content <code>{url}/high</code>. Save, Apply.</li>
-<li><b>Full abuse-list alias</b> (optional, large). Same, name <code>m0nitor_abuse</code>, content <code>{url}</code>.</li>
+<li><b>Full abuse-list alias</b> (optional, large). Same, name <code>darpan_abuse</code>, content <code>{url}</code>.</li>
 <li><b>Refresh every 5 minutes</b> (near real time): System → Settings → Cron → +: minutes <code>*/5</code>, hours/days <code>*</code>,
 command <i>Update and reload firewall aliases</i>. URL Table aliases refresh at most hourly on their own.</li>
 <li><b>Check:</b> Firewall → Diagnostics → Aliases → pick the alias: the entries match the counts above. Here, the feed card shows
 <i>Last pulled … from</i> the firewall's address. An empty alias usually means step 1 is missing (System → Log Files → General
 shows the certificate error).</li>
 <li><b>Block:</b> Firewall → Rules → WAN → +: action <b>Block</b>, direction in, IPv4+IPv6, protocol any, source
-<code>m0nitor_high</code> (a second rule for <code>m0nitor_abuse</code> if you use it), destination any, Log on. Move the rules to the
+<code>darpan_high</code> (a second rule for <code>darpan_abuse</code> if you use it), destination any, Log on. Move the rules to the
 <b>top</b> of the WAN rules (above port-forward and allow rules) and Apply. Several WANs: use a Floating rule instead.</li>
 </ol>
 <p class="note">Anyone listed loses access to everything you publish. A wrongly listed address: <i>Exclude</i> it here; it leaves
@@ -224,7 +224,7 @@ def _feed_card(req, csrf, token=None):
     return f"""<section class="card"><div class="card-h"><h2>Feeds for firewalls</h2></div>{body}{feeds}{acts}
 {_guide(base, token) if info.get('hash') or token else ''}
 <p class="note">Each feed lists addresses one per line and needs only its URL: anyone who has it can read the list. Replace the
-token if a URL leaks. Nothing is pushed to a firewall by m0nitor.</p></section>"""
+token if a URL leaks. Nothing is pushed to a firewall by Darpan.</p></section>"""
 
 
 def security_card() -> str:
@@ -482,4 +482,4 @@ def abuse_ca(req: Request):
     pem, _ = _ca_pem()
     if not pem:
         raise HTTPException(404)
-    return Response(pem + "\n", media_type="application/x-pem-file", headers={"Content-Disposition": "attachment; filename=m0nitor-ca.crt"})
+    return Response(pem + "\n", media_type="application/x-pem-file", headers={"Content-Disposition": "attachment; filename=darpan-ca.crt"})

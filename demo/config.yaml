@@ -1,8 +1,8 @@
-# m0nitor DEMO configuration - synthetic network, documentation/private address ranges only.
+# Darpan DEMO configuration - synthetic network, documentation/private address ranges only.
 # The demo has no firewall: no API key, no SNMP, no syslog; every remote address is from RFC 5737 ranges.
 clickhouse_url: http://clickhouse:8123
 akvorado_url: http://demo.invalid/
-brand: m0nitor
+brand: Darpan
 monitor_address: 10.40.0.161
 akvorado_metrics: {}          # no Akvorado collector in the demo: reported as "not configured"
 

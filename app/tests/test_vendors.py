@@ -144,7 +144,7 @@ def test_mikrotik_action_only_from_prefix():
 @pytest.mark.parametrize("msg,act", [
     ("[WAN_IN-default-D]IN=eth0 OUT=eth1 MAC=00 SRC=198.51.100.7 DST=10.70.0.5 LEN=60 TOS=0x00 PROTO=TCP SPT=51515 DPT=22 SYN", "block"),
     ("[ipv4-FWD-filter-10-A]IN=eth0 OUT=eth1 SRC=198.51.100.7 DST=10.70.0.5 LEN=52 PROTO=UDP SPT=5353 DPT=53", "allow"),
-    ("m0nitor DROP: IN=eth0 OUT= MAC=00 SRC=2001:db8::7 DST=2001:db8:1::1 LEN=80 PROTO=TCP SPT=1 DPT=443", "block"),
+    ("darpan DROP: IN=eth0 OUT= MAC=00 SRC=2001:db8::7 DST=2001:db8:1::1 LEN=80 PROTO=TCP SPT=1 DPT=443", "block"),
     ("drop wan in: IN=wan OUT= SRC=198.51.100.7 DST=203.0.113.1 LEN=40 PROTO=TCP SPT=1 DPT=23", "block"),
     ("IN=eth0 OUT= SRC=198.51.100.7 DST=203.0.113.1 LEN=40 PROTO=TCP SPT=1 DPT=23", "unknown"),
 ])

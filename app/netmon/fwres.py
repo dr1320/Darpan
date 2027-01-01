@@ -3,7 +3,7 @@
 Discovery order (docs/firewall-resource-requirements.md):
   1. the device's existing SNMP configuration (SNMPv3 authPriv preferred, v2c with a warning) — GETs plus small table walks
      of HOST-RESOURCES-MIB and IF-MIB, and vendor MIB scalars where the sysObjectID identifies the vendor;
-  2. metrics m0nitor already collects (UCD-SNMP CPU/memory samples, interface counters, flow and log rates);
+  2. metrics Darpan already collects (UCD-SNMP CPU/memory samples, interface counters, flow and log rates);
   3. manual values. Manual values are never overwritten by discovery; both are kept and shown.
 No vendor REST API adapter is implemented (OPNsense's diagnostics endpoints exist but need a read privilege the
 blocking key does not have; their response format is not verified here).

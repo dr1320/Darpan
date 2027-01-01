@@ -1,6 +1,6 @@
 # Testing, coverage and quality metrics
 
-How m0nitor is tested, what is measured, the current baselines and the targets. The standards behind this are in
+How Darpan is tested, what is measured, the current baselines and the targets. The standards behind this are in
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) (sections 6 and 7).
 
 ## Test suites

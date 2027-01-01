@@ -1,4 +1,4 @@
-"""Device profiles: what each vendor family can actually export, and what m0nitor implements for it.
+"""Device profiles: what each vendor family can actually export, and what Darpan implements for it.
 
 Statuses (per profile, shown in Settings -> Devices and docs/vendors.md):
   VERIFIED     implemented and validated against a real device of this family in a deployment
@@ -120,15 +120,15 @@ archive
  log config
   logging enable
   notify syslog contenttype plaintext
-flow exporter M0NITOR
+flow exporter DARPAN
  destination {MON}
  transport udp {FLOW}
  export-protocol netflow-v9
-flow monitor M0NITOR
- exporter M0NITOR
+flow monitor DARPAN
+ exporter DARPAN
  record netflow ipv4 original-input
 interface GigabitEthernet0/0
- ip flow monitor M0NITOR input"""),
+ ip flow monitor DARPAN input"""),
     "meraki": _p("Cisco Meraki MX", PARTIAL, (False, True, False, False), (True, False, False), (True, True),
                  parser="meraki", categories=("traffic", "ids", "vpn", "system"), decisions=True, api="Dashboard API (not used yet)",
                  notes="Syslog is UDP only with Meraki's own header. 'flows'/'firewall' lines carry pattern: allow/deny; "
@@ -146,8 +146,8 @@ set system syslog host {MON} port {SYSLOG}
 set system syslog host {MON} structured-data
 set security log mode stream
 set security log format sd-syslog
-set security log stream m0nitor host {MON}
-set security log stream m0nitor host port {SYSLOG}
+set security log stream darpan host {MON}
+set security log stream darpan host port {SYSLOG}
 set security policies from-zone untrust to-zone trust policy <name> then log session-close
 # log denies with a final explicit deny policy that has 'then log session-init'"""),
     "mikrotik": _p("MikroTik RouterOS", PARTIAL, (True, True, True, None), (True, None, False), (True, True),
@@ -156,10 +156,10 @@ set security policies from-zone untrust to-zone trust policy <name> then log ses
                    notes="RouterOS firewall log lines do not contain the rule action: an action is only taken from a "
                          "log-prefix that names it (DROP/REJECT/ACCEPT); otherwise it is unknown and never counted as a "
                          "block. Traffic Flow exports NetFlow v5/v9/IPFIX.",
-                   setup="""/system logging action add name=m0nitor target=remote remote={MON} remote-port={SYSLOG} bsd-syslog=yes
-/system logging add topics=firewall action=m0nitor
-/system logging add topics=account action=m0nitor
-/system logging add topics=system,info action=m0nitor
+                   setup="""/system logging action add name=darpan target=remote remote={MON} remote-port={SYSLOG} bsd-syslog=yes
+/system logging add topics=firewall action=darpan
+/system logging add topics=account action=darpan
+/system logging add topics=system,info action=darpan
 /ip firewall filter set [find where action=drop] log=yes log-prefix="DROP"
 /ip traffic-flow set enabled=yes interfaces=all
 /ip traffic-flow target add dst-address={MON} port={FLOW} version=9"""),
@@ -194,11 +194,11 @@ set system sflow server {MON} port {SFLOW}"""),
     "linux": _p("Linux nftables / iptables", PARTIAL, (True, True, True, True), (True, True, True), (True, True),
                 parser="netfilter", categories=("traffic", "auth", "system"), decisions=True,
                 notes="Kernel netfilter log lines (IN= OUT= SRC= DST= ...). The action is taken from the log prefix "
-                      "only (e.g. 'm0nitor DROP: '); without one it is unknown. Flows via softflowd/pmacct, sFlow via hsflowd.",
+                      "only (e.g. 'darpan DROP: '); without one it is unknown. Flows via softflowd/pmacct, sFlow via hsflowd.",
                 setup="""# nftables: log before the drop, with a prefix that names the action
-nft add rule inet filter input counter log prefix \\"m0nitor DROP: \\" drop
+nft add rule inet filter input counter log prefix \\"darpan DROP: \\" drop
 # rsyslog: forward kernel + auth logs (TCP)
-echo 'kern.*;auth,authpriv.* @@{MON}:{SYSLOG}' > /etc/rsyslog.d/90-m0nitor.conf && systemctl restart rsyslog
+echo 'kern.*;auth,authpriv.* @@{MON}:{SYSLOG}' > /etc/rsyslog.d/90-darpan.conf && systemctl restart rsyslog
 # flows (WAN interface only, to avoid double counting)
 softflowd -i eth0 -n {MON}:{FLOW} -v 9 -t maxlife=120"""),
     "openwrt": _p("OpenWrt", PARTIAL, (True, True, True, None), (True, True, False), (True, True),
@@ -243,8 +243,8 @@ Enable 'Send a log message' on the policies whose traffic you want to see"""),
     "checkpoint": _p("Check Point (Gaia)", PARTIAL, (True, True, False, False), (True, True, True), (True, True),
                      parser="kv", categories=("traffic", "ids", "threat", "vpn", "auth", "system"), decisions=True,
                      notes="Log Exporter in syslog format (key:\"value\"; pairs). NetFlow v5/v9 from Gaia.",
-                     setup="""cp_log_export add name m0nitor target-server {MON} target-port {SYSLOG} protocol tcp format syslog read-mode semi-unified
-cp_log_export restart name m0nitor
+                     setup="""cp_log_export add name darpan target-server {MON} target-port {SYSLOG} protocol tcp format syslog read-mode semi-unified
+cp_log_export restart name darpan
 # Gaia NetFlow: set netflow collector ip {MON} port {FLOW} export-format Netflow_V9 ; save config"""),
     "huawei": _p("Huawei (USG / AR / CE)", PARTIAL, (True, True, True, None), (True, True, None), (True, True),
                  parser="huawei", categories=("traffic", "auth", "config", "interface", "system"), decisions=True,

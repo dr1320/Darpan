@@ -1,7 +1,7 @@
 # Abuse list
 
 **Security → Abuse list** collects external addresses that repeatedly probed or attacked your networks, so you can
-review them, export them, and let your firewalls pull them as a block list. m0nitor never changes a firewall for this
+review them, export them, and let your firewalls pull them as a block list. Darpan never changes a firewall for this
 list: a firewall uses it only if you point an alias at the feed.
 
 ## What puts an address on the list
@@ -26,7 +26,7 @@ proof: addresses are shared and reassigned, so entries **expire 30 days** after 
 
 ## What each entry records
 
-- **Added**: when the address was put on the list and **by whom**: *m0nitor (automatic)* (shown with your configured
+- **Added**: when the address was put on the list and **by whom**: *Darpan (automatic)* (shown with your configured
   product name) when this app's own detection added it (blocked scans, inbound IDS alerts, failed logins), or
   *<user> (manual)* when someone listed it with *List anyway*. The CSV has this as `added_by`. The feed and the
   plain-text export stay one address per line, since firewalls read them as-is.
@@ -57,21 +57,21 @@ The CSV export includes all of these (timestamps in UTC; the *why* column joins 
     left out. Small, and meant for blocking in near real time.
   - **Full abuse list** `…/feed/abuse/<token>`: every listed address (cached 60 s, changes each collection pass).
 
-m0nitor uses its existing detections as the trap: nothing is exposed to the internet for this, and the firewall
+Darpan uses its existing detections as the trap: nothing is exposed to the internet for this, and the firewall
 does the blocking.
 
-### OPNsense (the firewall pulls; m0nitor never connects to it)
+### OPNsense (the firewall pulls; Darpan never connects to it)
 
 The Abuse list page has this guide with your URLs and the certificate to import:
 
-1. **Trust the monitor's certificate.** With m0nitor's own certificate authority (the default), copy its public
+1. **Trust the monitor's certificate.** With Darpan's own certificate authority (the default), copy its public
    certificate to the data folder once so the page can show it and its fingerprint:
    `sudo install -m 644 -o 10001 /opt/netmon/caddy/data/caddy/pki/authorities/local/root.crt /opt/netmon/data/feed-ca.crt`
    (`feed_ca_file` in config.yaml changes the path; a file containing a private key is never shown). In OPNsense:
    System → Trust → Authorities → **+** → *Import an existing Certificate Authority*. Skip this with a publicly
    trusted certificate.
-2. Firewall → Aliases → **+**: `m0nitor_high`, type **URL Table (IPs)**, the high-threat URL. Optionally
-   `m0nitor_abuse` with the full-list URL.
+2. Firewall → Aliases → **+**: `darpan_high`, type **URL Table (IPs)**, the high-threat URL. Optionally
+   `darpan_abuse` with the full-list URL.
 3. System → Settings → Cron → **+**: every 5 minutes (`*/5`), command *Update and reload firewall aliases*, so the
    aliases refresh in near real time (URL Table aliases refresh at most hourly on their own).
 4. Check under Firewall → Diagnostics → Aliases; the page shows *Last pulled … from* the firewall per feed.

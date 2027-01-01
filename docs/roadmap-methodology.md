@@ -1,6 +1,6 @@
 # How progress is measured
 
-m0nitor reports **three separate measures** of progress. They are never combined into one completion number,
+Darpan reports **three separate measures** of progress. They are never combined into one completion number,
 because "the code is built", "the code is tested" and "the code is ready for someone else's production network"
 are different questions.
 
@@ -72,7 +72,7 @@ feature `not_ready` when a known defect makes it unsafe to rely on.
 
 ## What is counted
 
-- **Current release** means the scope of m0nitor 1.0:
+- **Current release** means the scope of Darpan 1.0:
   - every feature already shipped or started;
   - the non-optional items carried over from the previous roadmap;
   - the 1.0 release criteria (installer, restore drill, a second vendor verified on hardware).

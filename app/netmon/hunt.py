@@ -152,7 +152,7 @@ def fetch_feed(conn, list_id, client=None):
     if not lst:
         raise ValueError("no such feed")
     try:
-        c = client or httpx.Client(timeout=20, follow_redirects=True, max_redirects=3, headers={"User-Agent": "m0nitor-indicator-fetch"})
+        c = client or httpx.Client(timeout=20, follow_redirects=True, max_redirects=3, headers={"User-Agent": "darpan-indicator-fetch"})
         with c.stream("GET", lst["url"]) as r:
             if str(r.url).split(":", 1)[0] != "https":
                 raise ValueError("feed redirected away from https")

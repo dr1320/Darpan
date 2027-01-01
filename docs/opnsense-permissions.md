@@ -1,8 +1,8 @@
 # Firewall API permissions
 
-m0nitor reaches each firewall through **one dedicated API user**. Everything it monitors (NetFlow, syslog, SNMP,
+Darpan reaches each firewall through **one dedicated API user**. Everything it monitors (NetFlow, syslog, SNMP,
 Suricata) is pushed by the firewall and needs **no API access at all**. The API user is only for the features below.
-Without it m0nitor still monitors everything; it just cannot block, sync names or discover devices.
+Without it Darpan still monitors everything; it just cannot block, sync names or discover devices.
 
 The app shows the same list with a live check of the configured account: **Settings → Firewall permissions → Check
 this account now**. The check makes one read-only call per privilege and never changes the firewall.
@@ -18,44 +18,44 @@ Privilege names and the endpoints they cover are taken from OPNsense Core's `ACL
    - **Not** in the `admins` group. **Do not** grant *All pages*.
 2. **Effective Privileges → edit**: add the privileges from the table for the features you want. Save.
 3. **API keys → +**: downloads `apikey.txt` (key and secret).
-4. In m0nitor: **Settings → Firewalls & sites → (firewall) → Connection settings**: API base URL (`https://<firewall>`),
+4. In Darpan: **Settings → Firewalls & sites → (firewall) → Connection settings**: API base URL (`https://<firewall>`),
    paste the key as `key:secret` (or the whole `apikey.txt` contents). The firewall's web certificate must validate
    (a real certificate, or set *TLS name* to the hostname in the certificate). Keys are stored encrypted at rest.
 5. **Settings → Firewall permissions → Check this account now**: every privilege you granted shows ✓.
 
 ### Privileges
 
-| Privilege (OPNsense name) | Needed for | Used for | Endpoints m0nitor calls |
+| Privilege (OPNsense name) | Needed for | Used for | Endpoints Darpan calls |
 |---|---|---|---|
 | **Diagnostics: PF Table IP addresses** | blocking | Manual blocks and auto-response: add/remove addresses in the `netmon_block` and `netmon_auto` aliases | `api/firewall/alias_util/*` |
 | **Firewall: Alias: Edit** | blocking setup | Create the `netmon_block` / `netmon_auto` aliases (Settings → Auto-response → Create) | `api/firewall/alias/search_item`, `add_item`, `reconfigure` |
-| **Firewall: Categories** | blocking setup | Create the `netmon` category that tags m0nitor's rules and aliases | `api/firewall/category/search_item`, `add_item` |
-| **Firewall: Rules [new]** | blocking setup, GeoIP policy | Create, check and repair m0nitor's 4 floating block rules (and the on/off switch); read the GeoIP block policy shown on Countries | `api/firewall/filter/search_rule`, `add_rule`, `get_rule`, `toggle_rule`, `apply` |
+| **Firewall: Categories** | blocking setup | Create the `netmon` category that tags Darpan's rules and aliases | `api/firewall/category/search_item`, `add_item` |
+| **Firewall: Rules [new]** | blocking setup, GeoIP policy | Create, check and repair Darpan's 4 floating block rules (and the on/off switch); read the GeoIP block policy shown on Countries | `api/firewall/filter/search_rule`, `add_rule`, `get_rule`, `toggle_rule`, `apply` |
 | **Diagnostics: Show States** | optional | Drop existing connections of an address when it is blocked; without it, established connections continue until they close | `api/diagnostics/firewall/query_states`, `del_state` |
 | **Firewall: NAT: 1:1** | recommended | Attribute outbound traffic of servers that have their own public address (hourly sync) | `api/firewall/one_to_one/search_rule` |
 | **Interfaces: Virtual IPs: Settings** | recommended | Name the firewall's public addresses (virtual IP labels, hourly sync) | `api/interfaces/vip_settings/search_item` |
 | **Diagnostics: ARP Table** | recommended | Inventory auto-discovery: MAC address, vendor and hostname of internal devices (every 15 minutes) | `api/diagnostics/interface/search_arp` |
 | **Diagnostics: NDP Table** | optional | Device identity for IPv6: which MAC address uses which IPv6 address (every 15 minutes) | `api/diagnostics/interface/search_ndp` |
-| **Services: ISC DHCPv4: Leases** | optional | Device identity from DHCP leases (address, MAC, hostname, lease start/end). The privilege also allows deleting leases; m0nitor only reads them | `api/dhcpv4/leases/search_lease` |
-| **Services: DHCP: Kea(v4)** | optional (Kea only) | The same from the Kea DHCP server. The privilege also covers Kea's settings; m0nitor only reads leases. Grant it only if you use Kea | `api/kea/leases4/search` |
+| **Services: ISC DHCPv4: Leases** | optional | Device identity from DHCP leases (address, MAC, hostname, lease start/end). The privilege also allows deleting leases; Darpan only reads them | `api/dhcpv4/leases/search_lease` |
+| **Services: DHCP: Kea(v4)** | optional (Kea only) | The same from the Kea DHCP server. The privilege also covers Kea's settings; Darpan only reads leases. Grant it only if you use Kea | `api/kea/leases4/search` |
 
-When a call is refused (HTTP 403), m0nitor names the missing privilege wherever the feature reports its status (for
+When a call is refused (HTTP 403), Darpan names the missing privilege wherever the feature reports its status (for
 example Settings → Inventory → Auto-discovery) and links to the live check.
 
 Notes:
 
 - **Minimum for blocking** is *Diagnostics: PF Table IP addresses*, if you create the aliases and floating rules by
   hand ([BLOCKING.md](BLOCKING.md)). Add *Firewall: Alias: Edit*, *Firewall: Categories* and *Firewall: Rules [new]*
-  to let m0nitor create them for you and repair them if they are changed.
-- *Diagnostics: PF Table IP addresses* lets the user change **any** alias through `alias_util`; m0nitor only ever
-  touches its own aliases, and *Firewall: Rules [new]* is only used on rules whose UUID m0nitor recorded and whose
+  to let Darpan create them for you and repair them if they are changed.
+- *Diagnostics: PF Table IP addresses* lets the user change **any** alias through `alias_util`; Darpan only ever
+  touches its own aliases, and *Firewall: Rules [new]* is only used on rules whose UUID Darpan recorded and whose
   description starts with `netmon:`.
-- *Diagnostics: ARP Table* covers `search_arp` only, not the legacy `getArp` endpoint. m0nitor uses `search_arp` and
+- *Diagnostics: ARP Table* covers `search_arp` only, not the legacy `getArp` endpoint. Darpan uses `search_arp` and
   falls back to `getArp` only on older releases.
-- Read-only alternatives exist for some features (*Firewall: Aliases* can list aliases but not create them); m0nitor
+- Read-only alternatives exist for some features (*Firewall: Aliases* can list aliases but not create them); Darpan
   needs the privileges above because its read and write calls share them.
 - Unbound query logging, remote syslog, NetFlow and SNMP are set up in the GUI by an administrator
-  ([opnsense-setup.md](opnsense-setup.md)); m0nitor never needs privileges for them.
+  ([opnsense-setup.md](opnsense-setup.md)); Darpan never needs privileges for them.
 
 ### Network access
 
@@ -64,7 +64,7 @@ Administration → *Listen interfaces* / your management rules); no other inboun
 
 ## pfSense
 
-pfSense has no built-in REST API; m0nitor uses the community package **pfSense-pkg-RESTAPI v2**
+pfSense has no built-in REST API; Darpan uses the community package **pfSense-pkg-RESTAPI v2**
 ([BLOCKING.md](BLOCKING.md#pfsense-27--24x--via-the-pfsense-rest-api-package) has the install steps).
 In **System → User Manager**, create a dedicated user with **only** these privileges, then create a key under
 **System → REST API → Keys**:

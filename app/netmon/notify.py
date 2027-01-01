@@ -147,7 +147,7 @@ class Notifier:
                 elif kind == "test":
                     ch = self.conn.execute("SELECT * FROM channels WHERE id=?", (ref,)).fetchone()
                     if ch:
-                        msg = {"title": "[TEST] netmon test notification", "severity": "info",
+                        msg = {"title": "[TEST] Darpan test notification", "severity": "info",
                                "text": f"This is a TEST message requested by {user}. No security event occurred.",
                                "link": f"{self.base}/netmon/settings/notifications", "test": True}
                         self._deliver(ch, None, "test", msg)
@@ -224,7 +224,7 @@ class Notifier:
                                 "CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END LIMIT 10", (since,)).fetchall()
             n = conn.execute("SELECT count(*) FROM alerts WHERE first_seen>? AND test=0", (since,)).fetchone()[0]
             text = f"{n} new finding(s) in the last 24 h." + "".join(f"\n- [{r['severity']}] {r['title']}" for r in rows)
-            msg = {"title": "netmon daily summary", "severity": "info", "text": text, "link": f"{self.base}/netmon/security", "test": False}
+            msg = {"title": "Darpan daily summary", "severity": "info", "text": text, "link": f"{self.base}/netmon/security", "test": False}
             for ch in conn.execute("SELECT * FROM channels WHERE enabled=1 AND summary_daily=1").fetchall():
                 try:
                     send(ch["type"], channel_config(ch), msg)
@@ -274,9 +274,9 @@ def send(kind, c, m):
     title, text, link = m["title"], m["text"], m.get("link", "")
     short = f"{title} {link}"[:300]
     if kind == "email":
-        _smtp(c, title, f"{text}\n\n{link}\n\n— netmon{' (TEST)' if m.get('test') else ''}")
+        _smtp(c, title, f"{text}\n\n{link}\n\n— Darpan{' (TEST)' if m.get('test') else ''}")
     elif kind == "sms_email":
-        _smtp(c, "netmon", short[:150])
+        _smtp(c, "Darpan", short[:150])
     elif kind == "sms_twilio":
         for to in [x.strip() for x in c["to"].split(",") if x.strip()]:
             frm = c["from"].strip()
@@ -291,19 +291,19 @@ def send(kind, c, m):
         body = json.dumps(m).encode()
         h = {"Content-Type": "application/json"}
         if c.get("secret"):
-            h["X-Netmon-Signature"] = "sha256=" + hmac.new(c["secret"].encode(), body, hashlib.sha256).hexdigest()
+            h["X-Darpan-Signature"] = "sha256=" + hmac.new(c["secret"].encode(), body, hashlib.sha256).hexdigest()
         if c.get("auth_header"):
             h["Authorization"] = c["auth_header"]
         _post(c["url"], content=body, headers=h)
     elif kind == "slack":
-        _post(c["url"], json={"text": f"*{title}*\n{text}\n<{link}|Open in netmon>"})
+        _post(c["url"], json={"text": f"*{title}*\n{text}\n<{link}|Open in Darpan>"})
     elif kind == "discord":
         _post(c["url"], json={"content": f"**{title}**\n{text}\n{link}"[:1990]})
     elif kind == "teams":
         card = {"type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4",
                 "body": [{"type": "TextBlock", "text": title, "weight": "Bolder", "wrap": True},
                          {"type": "TextBlock", "text": text, "wrap": True}],
-                "actions": [{"type": "Action.OpenUrl", "title": "Open in netmon", "url": link}] if link else []}
+                "actions": [{"type": "Action.OpenUrl", "title": "Open in Darpan", "url": link}] if link else []}
         _post(c["url"], json={"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": card}]})
     elif kind == "ntfy":
         prio = {"critical": "5", "high": "4", "medium": "3"}.get(m.get("severity"), "2")

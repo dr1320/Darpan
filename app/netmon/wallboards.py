@@ -316,7 +316,7 @@ def wallboard_export(req: Request, bid: int):
     user_of(req)
     b, lay = board(bid)
     fn = "".join(c if c.isalnum() else "-" for c in b["name"]).strip("-").lower() or "wallboard"
-    body = json.dumps({"m0nitor_wallboard": 1, "name": b["name"], "layout": lay}, indent=2)
+    body = json.dumps({"darpan_wallboard": 1, "name": b["name"], "layout": lay}, indent=2)
     return Response(body, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{fn}.json"'})
 
 

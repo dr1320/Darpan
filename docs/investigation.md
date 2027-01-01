@@ -1,4 +1,4 @@
-# Investigating with m0nitor
+# Investigating with Darpan
 
 Every investigation page follows the same pattern: **summary → affected device → evidence → next action**. Devices are
 named by their friendly name first; IP address and site are secondary. Confidence is always written out (and explained),

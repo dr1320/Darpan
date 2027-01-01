@@ -32,7 +32,7 @@ from .counters import Poller, init as counters_init
 
 cfg = load_config()
 ch = ClickHouse(cfg["clickhouse_url"])
-BRAND = str(cfg.get("brand") or "netmon")      # product name in the header and page titles
+BRAND = str(cfg.get("brand") or "Darpan")      # product name in the header and page titles
 conn = ThreadLocalDB()
 auth.init(conn)
 counters_init(conn)

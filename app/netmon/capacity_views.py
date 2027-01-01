@@ -543,7 +543,7 @@ def render_report(ov):
 body{{font:13px/1.45 system-ui,sans-serif;margin:24px;color:#111}} h1{{font-size:20px}} h2{{font-size:15px;margin-top:22px;border-bottom:1px solid #ccc}}
 table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #e5e5e5;padding:4px 6px;text-align:left;vertical-align:top}} .s{{color:#555;font-size:11px}}
 .lab{{font-size:10px;font-weight:700;border:1px solid #999;border-radius:4px;padding:0 4px}} @media print{{body{{margin:0}}}}</style></head><body>
-<h1>m0nitor capacity report</h1><p class=s>Generated {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(ov['generated']))}. Measurement window
+<h1>Darpan capacity report</h1><p class=s>Generated {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(ov['generated']))}. Measurement window
 {time.strftime('%Y-%m-%d %H:%M', time.gmtime(w['t0']))} – {time.strftime('%Y-%m-%d %H:%M', time.gmtime(w['t1']))} UTC. {e(w.get('note') or '')}</p>
 <h2>Server hardware</h2><table>{inv_rows}</table><h2>Measured load</h2><table>{load}</table>
 <h2>What this server can handle</h2><table>{capr}</table><p>First likely limit: <b>{e(C.BOTTLENECK_NAME.get(b.get('resource'), b.get('resource') or 'not estimable'))}</b>

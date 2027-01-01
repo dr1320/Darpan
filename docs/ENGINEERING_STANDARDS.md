@@ -1,6 +1,6 @@
 # Engineering, security and code quality standards
 
-This is the single authoritative statement of how m0nitor is built and checked. [AGENTS.md](../AGENTS.md) and
+This is the single authoritative statement of how Darpan is built and checked. [AGENTS.md](../AGENTS.md) and
 [CLAUDE.md](../CLAUDE.md) point here; [CONTRIBUTING.md](../CONTRIBUTING.md) describes the workflow,
 [TESTING.md](TESTING.md) the tests and quality metrics, [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) the release
 gates and [security-scanning.md](security-scanning.md) every automated check and reviewed exception. When these
@@ -245,7 +245,7 @@ the name to https://exploithound.com, and change its state in `scripts/audit_rep
 > Additional repository security analysis is performed using ExploitHound, providing another layer of automated
 > vulnerability detection and code review.
 
-## 13. m0nitor-specific requirements
+## 13. Darpan-specific requirements
 
 - **No real data in the repository:** documentation and private address ranges, example domains, synthetic fixtures
   and demo screenshots only ([CONTRIBUTING.md](../CONTRIBUTING.md)).

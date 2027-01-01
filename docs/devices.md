@@ -1,6 +1,6 @@
 # Devices: multi-vendor onboarding
 
-m0nitor started with OPNsense. It now takes telemetry from any firewall, router or switch that exports standard
+Darpan started with OPNsense. It now takes telemetry from any firewall, router or switch that exports standard
 protocols, and parses vendor logs where a parser exists. What each family offers: [vendors.md](vendors.md).
 
 ## Two kinds of device

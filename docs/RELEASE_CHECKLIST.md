@@ -1,6 +1,6 @@
 # Release checklist
 
-Every change to m0nitor is a release (`vMAJOR.MINOR`, see [CONTRIBUTING.md](../CONTRIBUTING.md)). A release is
+Every change to Darpan is a release (`vMAJOR.MINOR`, see [CONTRIBUTING.md](../CONTRIBUTING.md)). A release is
 published only by the maintainers, after the pull request is merged. Standards:
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md).
 

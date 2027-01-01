@@ -361,7 +361,7 @@ def export(conn, cfg, iid):
                 pass
         fs.append(d)
     from . import __version__
-    return {"format": "m0nitor-incident-1", "generated_by": f"m0nitor {__version__}", "generated_at": time.time(),
+    return {"format": "darpan-incident-1", "generated_by": f"Darpan {__version__}", "generated_at": time.time(),
             "note": "Findings are grouped because they share a device or remote address in time; grouping does not mean one caused another.",
             "incident": dict(inc), "findings": fs, "history": history(conn, iid)}
 
