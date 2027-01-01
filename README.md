@@ -80,7 +80,7 @@ Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic 
   failed-login findings), each with when it was added and dated reasons; addresses that also have normal two-way
   traffic are held back. Review, CSV export, and a token-protected plain-text feed for firewall aliases.
   → [Abuse list](docs/abuse-list.md)
-- **Optional, off by default** — approval-gated blocking through netmon's own firewall alias (an admin confirms each block; this is not two-person
+- **Optional, off by default** — approval-gated blocking through darpan's own firewall alias (an admin confirms each block; this is not two-person
   approval), auto-response into a second alias (it can create its own aliases and block rules) with a dry-run
   mode, preview-first AI analysis with pseudonymized evidence, and notifications (email, SMS, webhook, Slack, Teams,
   Discord, ntfy, Pushover).
@@ -220,7 +220,7 @@ installation needs. See [hardware sizing](docs/hardware-sizing.md), [capacity pl
 ## Repository layout
 
 ```
-app/                 FastAPI application (Python package "netmon"), static UI, tests with synthetic fixtures
+app/                 FastAPI application (Python package "darpan"), static UI, tests with synthetic fixtures
 akvorado/            overlay for an upstream Akvorado release (config/ and docker-compose-local.yml)
 caddy/               TLS front end
 host/                root-side helpers: site/ACL renderer, encrypted backup, optional mirror port; systemd units
@@ -236,8 +236,8 @@ Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md). Tests run
 external service:
 
 ```sh
-docker build --build-arg DEV=1 -t netmon-app:test app
-docker run --rm --network none netmon-app:test python -m pytest -q -p no:cacheprovider tests
+docker build --build-arg DEV=1 -t darpan-app:test app
+docker run --rm --network none darpan-app:test python -m pytest -q -p no:cacheprovider tests
 ```
 
 Report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Every change follows the

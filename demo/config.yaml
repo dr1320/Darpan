@@ -78,7 +78,7 @@ users:
 opnsense:
   base_url: https://fw.example.net
   tls_server_name: fw.example.net
-  block_alias: netmon_block
+  block_alias: darpan_block
   key_file: /run/secrets/none        # absent on purpose: blocking and live policy reads are disabled
   protected: []
   min_prefix_v4: 24

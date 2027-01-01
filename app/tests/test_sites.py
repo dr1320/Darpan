@@ -4,14 +4,14 @@ import json
 import httpx
 import pytest
 
-from netmon import block as blk
-from netmon.core import apply_sites, flow_predicates, put_setting
-from netmon.logingest import parse_line
+from darpan import block as blk
+from darpan.core import apply_sites, flow_predicates, put_setting
+from darpan.logingest import parse_line
 
 PF = {"id": "br1", "name": "Branch 1", "vendor": "pfsense", "exporter": "pfsense-br1", "exporter_ip": "10.20.0.1",
       "syslog_source": "10.20.0.1", "wan_if": "igb0", "lan_if": "", "internal_nets": ["10.20.0.0/24"],
       "public_nets": ["203.0.113.8/29"], "outbound_nat_ips": ["203.0.113.9"], "wan_down_mbps": 500, "wan_up_mbps": 100,
-      "block": {"base_url": "https://10.20.0.1", "block_alias": "netmon_block", "key_file": ""}}
+      "block": {"base_url": "https://10.20.0.1", "block_alias": "darpan_block", "key_file": ""}}
 
 
 def test_first_site_inherits_legacy_settings(cfg):
@@ -68,7 +68,7 @@ def test_pfsense_bsd_syslog_without_hostname():
 def test_pfsense_enforcer_read_modify_write(tmp_path, monkeypatch):
     key = tmp_path / "k"
     key.write_text("abc123\n")
-    alias = {"id": 4, "name": "netmon_block", "type": "host", "address": ["198.51.100.1"], "detail": ["old"]}
+    alias = {"id": 4, "name": "darpan_block", "type": "host", "address": ["198.51.100.1"], "detail": ["old"]}
     seen = []
 
     def handler(req):
@@ -81,7 +81,7 @@ def test_pfsense_enforcer_read_modify_write(tmp_path, monkeypatch):
         alias.update(address=body["address"], detail=body["detail"])
         return httpx.Response(200, json={"code": 200, "data": alias})
 
-    site = dict(PF, block={"base_url": "https://fw.test", "block_alias": "netmon_block", "key_file": str(key)})
+    site = dict(PF, block={"base_url": "https://fw.test", "block_alias": "darpan_block", "key_file": str(key)})
     fw = blk.enforcer(site)
     monkeypatch.setattr(type(fw), "_client", lambda self: httpx.Client(base_url=self.base_url, transport=httpx.MockTransport(handler),
                                                                        **self._auth()))
@@ -107,7 +107,7 @@ def test_opnsense_is_default_enforcer(cfg):
     ({"block_url": "http://10.20.0.1"}, "https"),
 ])
 def test_add_firewall_validation(bad, msg):
-    from netmon import admin
+    from darpan import admin
     form = {"vendor": "pfsense", "sid": "br9", "name": "B9", "exporter_ip": "10.29.0.1", "wan_if": "igb0",
             "internal_nets": "10.29.0.0/24", **bad}
     with pytest.raises(ValueError, match=msg):
@@ -115,7 +115,7 @@ def test_add_firewall_validation(bad, msg):
 
 
 def test_add_firewall_ok():
-    from netmon import admin
+    from darpan import admin
     s = admin.build_site({"vendor": "opnsense", "sid": "dc2", "name": "DC2", "exporter_ip": "10.30.0.1", "wan_if": "igb0",
                           "wan_idx": "1", "lan_if": "igb1", "lan_idx": "2", "down": "1000", "up": "1000"})
     assert s["exporter"] == "opnsense-dc2" and s["flow_mode"] == "routed" and s["syslog_source"] == "10.30.0.1"
@@ -123,7 +123,7 @@ def test_add_firewall_ok():
 
 
 def test_assets_live_in_db_and_seed_once(cfg, conn):
-    from netmon.core import apply_assets, get_setting
+    from darpan.core import apply_assets, get_setting
     apply_assets(cfg, conn)
     seeded = get_setting(conn, "assets:db")
     assert seeded and cfg.asset(next(iter(seeded)))["name"] == next(iter(seeded.values()))["name"]
@@ -138,15 +138,15 @@ def test_assets_live_in_db_and_seed_once(cfg, conn):
 
 @pytest.mark.parametrize("name", ["<script>", 'a"b', "x'y", "`id`"])
 def test_name_rejects_markup(name):
-    from netmon.inventory import NAME_RE, clean
+    from darpan.inventory import NAME_RE, clean
     with pytest.raises(ValueError):
         clean(name, NAME_RE, "Name", 64)
 
 
 def test_vip_sync_imports_names_and_keeps_manual_labels(monkeypatch):
-    from netmon import block as blk
-    from netmon import inventory as inv
-    from netmon.core import get_setting
+    from darpan import block as blk
+    from darpan import inventory as inv
+    from darpan.core import get_setting
     rows = [{"subnet": "203.0.113.182", "descr": "mail.example.net", "mode": "ipalias", "interface": "wan"},
             {"subnet": "203.0.113.188", "descr": "web<script>-b", "mode": "ipalias", "interface": "wan"},
             {"subnet": "203.0.113.181", "descr": "", "mode": "ipalias", "interface": "wan"},
@@ -169,8 +169,8 @@ def test_vip_sync_imports_names_and_keeps_manual_labels(monkeypatch):
 
 
 def test_one_to_one_nat_sync_attributes_outbound(monkeypatch):
-    from netmon import block as blk
-    from netmon import inventory as inv
+    from darpan import block as blk
+    from darpan import inventory as inv
     vips = [{"subnet": "203.0.113.181", "descr": "", "mode": "ipalias", "interface": "wan"}]
     n11 = [{"enabled": "1", "type": "binat", "source_net": "10.40.0.74", "external": "203.0.113.181", "description": "web-a.example.com"},
            {"enabled": "1", "type": "binat", "source_net": "10.40.0.0/24", "external": "203.0.113.176/28", "description": "net"},

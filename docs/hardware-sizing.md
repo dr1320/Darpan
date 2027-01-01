@@ -53,7 +53,7 @@ allotted, while production kept running, so these are lower bounds):
 |---|---|
 | Storage-layer insert rate | ≈195,000 rows/s wall-clock (≈357,000 server-side), 100,000-row batches |
 | Dashboard-style queries over 24 h at 500 flows/s (43.2 M rows) | 26 ms (per-minute traffic, 1 h) to 920 ms (one host across 24 h), server-side median |
-| Syslog parsing (netmon parser, 1 core) | ≈5,400 OPNsense filterlog lines/s |
+| Syslog parsing (darpan parser, 1 core) | ≈5,400 OPNsense filterlog lines/s |
 
 The storage layer is far from being the bottleneck at small-site rates. End-to-end flow capacity (UDP decoding,
 Kafka, Akvorado outlet) has **not** been benchmarked yet.

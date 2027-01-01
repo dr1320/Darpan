@@ -6,7 +6,7 @@
   under secrets/ or data/. CI runs gitleaks on every push and pull request.
 - Findings must stay explainable: evidence, query, baseline, alternatives, next steps. Do not claim what flow
   metadata cannot show (payloads, authentication outcome, the user behind a shared NAT without a return path).
-- Firewall-changing code must only touch objects netmon created and recorded, and must be switchable.
+- Firewall-changing code must only touch objects darpan created and recorded, and must be switchable.
 
 ## Workflow
 1. Branch from `main`; keep changes focused.
@@ -18,7 +18,7 @@
    exception handlers, type errors, dead code): run `python3 scripts/quality_metrics.py --check` before pushing
    ([docs/TESTING.md](docs/TESTING.md)). The standards every change follows are in
    [docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md); AI coding agents also read [AGENTS.md](AGENTS.md).
-4. **Versioning:** every change is a new version. Bump `__version__` in `app/netmon/__init__.py` (`1.12` → `1.13`),
+4. **Versioning:** every change is a new version. Bump `__version__` in `app/darpan/__init__.py` (`1.12` → `1.13`),
    the image tag in `app/docker-compose.yml`, and add a `## v1.13 — YYYY-MM-DD` section at the top of
    `app/CHANGELOG.md` (the root `CHANGELOG.md` is a copy). `tests/test_version.py` checks that all three agree.
 5. **Roadmap:** [`docs/roadmap.json`](docs/roadmap.json) is the one roadmap and feature inventory. In the same commit

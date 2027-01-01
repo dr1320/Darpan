@@ -1,5 +1,5 @@
 #!/bin/sh
-# Mirror the traffic of one Linux bridge on a Proxmox VE host into a VM NIC: the netmon Zeek sensor's capture-only
+# Mirror the traffic of one Linux bridge on a Proxmox VE host into a VM NIC: the darpan Zeek sensor's capture-only
 # interface (docs/zeek-sensor.md, option A). Runs ON THE PROXMOX HOST as root, from pve-mirror.timer; idempotent.
 #
 #   pve-mirror.sh <bridge> <tap>            e.g. pve-mirror.sh vmbr0 tap105i1   (tap<vmid>i<n> of the sensor NIC)

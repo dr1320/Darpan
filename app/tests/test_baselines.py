@@ -8,8 +8,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from netmon import baselines as bl
-from netmon.detect import Detector
+from darpan import baselines as bl
+from darpan.detect import Detector
 
 NY = {"id": "site-a", "tz": "America/New_York"}
 
@@ -199,29 +199,29 @@ def test_normal_preview_then_save_and_review(cfg):
     web.conn.commit()
     a = client("admin", ADMINPW)
     tok = web.csrf_token(sid(a))
-    assert "Preview what this hides" in a.get(f"/netmon/alert/{ids[0]}").text
+    assert "Preview what this hides" in a.get(f"/darpan/alert/{ids[0]}").text
     form = {"scope": "dest", "peer": "198.51.100.0/28", "service": "", "reason": "telemetry to vendor", "until": "2099-01-01", "close": "1",
             "csrf": tok, "preview": "1"}
-    p = a.post(f"/netmon/alert/{ids[0]}/normal", data=form)
+    p = a.post(f"/darpan/alert/{ids[0]}/normal", data=form)
     assert p.status_code == 200 and "Check before saving" in p.text
     import re
     assert "would have hidden <b>2</b>" in p.text, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p.text[p.text.find("Check before"):][:1500])) and "1 other finding(s) for this device" in p.text
     assert web.conn.execute("SELECT count(*) FROM exceptions WHERE peer='198.51.100.0/28'").fetchone()[0] == 0   # nothing saved yet
     form.pop("preview")
-    r = a.post(f"/netmon/alert/{ids[0]}/normal", data=form, follow_redirects=False)
+    r = a.post(f"/darpan/alert/{ids[0]}/normal", data=form, follow_redirects=False)
     assert r.status_code == 303
     st = {x[0]: x[1] for x in web.conn.execute(f"SELECT id, status FROM alerts WHERE id IN ({','.join('?' * 3)})", ids)}
     assert st[ids[0]] == "closed" and st[ids[1]] == "closed" and st[ids[2]] == "open"     # the unrelated destination stays
     x = web.conn.execute("SELECT * FROM exceptions WHERE peer='198.51.100.0/28'").fetchone()
     assert x["expires_at"] > now
-    page = a.get("/netmon/exceptions").text
+    page = a.get("/darpan/exceptions").text
     assert "Periodic connections (beacon-like) for" in page and "to 198.51.100.0/28" in page and "Baselines" in page
     old = x["expires_at"]
-    a.post(f"/netmon/exceptions/{x['id']}/extend", data={"csrf": tok})
+    a.post(f"/darpan/exceptions/{x['id']}/extend", data={"csrf": tok})
     assert web.conn.execute("SELECT expires_at FROM exceptions WHERE id=?", (x["id"],)).fetchone()[0] >= old + 30 * 86400 - 1
     bad = dict(form, scope="dest", peer="", service="")
-    assert a.post(f"/netmon/alert/{ids[2]}/normal", data=bad).status_code == 400
-    assert a.post(f"/netmon/alert/{ids[2]}/normal", data=dict(form, days="1", start="9", end="")).status_code == 400
+    assert a.post(f"/darpan/alert/{ids[2]}/normal", data=bad).status_code == 400
+    assert a.post(f"/darpan/alert/{ids[2]}/normal", data=dict(form, days="1", start="9", end="")).status_code == 400
 
 
 @pytest.mark.parametrize("start", ["24:00", "12:60", "-1:30", "noon", "12", None])

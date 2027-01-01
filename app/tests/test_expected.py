@@ -1,9 +1,9 @@
 """Expected devices: operator-declared legitimate traffic is excluded from findings (synthetic data only)."""
 import time
 
-from netmon import web
-from netmon.core import EXPECTED_KEY, expected_devices, expected_match, get_setting, put_setting
-from netmon.detect import Detector
+from darpan import web
+from darpan.core import EXPECTED_KEY, expected_devices, expected_match, get_setting, put_setting
+from darpan.detect import Detector
 from test_web import ADMINPW, VIEWPW, client, sid
 
 
@@ -46,15 +46,15 @@ def test_expected_only_needs_every_peer_explained(cfg, conn):
 def test_ui_add_remove_and_guards():
     a = client("admin", ADMINPW)
     tok = web.csrf_token(sid(a))
-    assert a.post("/netmon/expected", data={"target": "203.0.113.179", "reason": "x", "csrf": tok}).status_code == 400   # shared NAT
-    assert a.post("/netmon/expected", data={"target": "10.40.0.0/16", "reason": "x", "csrf": tok}).status_code == 400    # too broad
-    assert a.post("/netmon/expected", data={"target": "10.40.0.121", "reason": "", "csrf": tok}).status_code == 400
-    r = a.post("/netmon/expected", data={"target": "10.40.0.121", "reason": "contact crawler", "csrf": tok}, follow_redirects=False)
+    assert a.post("/darpan/expected", data={"target": "203.0.113.179", "reason": "x", "csrf": tok}).status_code == 400   # shared NAT
+    assert a.post("/darpan/expected", data={"target": "10.40.0.0/16", "reason": "x", "csrf": tok}).status_code == 400    # too broad
+    assert a.post("/darpan/expected", data={"target": "10.40.0.121", "reason": "", "csrf": tok}).status_code == 400
+    r = a.post("/darpan/expected", data={"target": "10.40.0.121", "reason": "contact crawler", "csrf": tok}, follow_redirects=False)
     assert r.status_code == 303 and "10.40.0.121" in get_setting(web.conn, EXPECTED_KEY, {})
-    assert "contact crawler" in a.get("/netmon/exceptions").text
+    assert "contact crawler" in a.get("/darpan/exceptions").text
     v = client("viewer1", VIEWPW)
-    assert v.post("/netmon/expected", data={"target": "10.40.0.122", "reason": "x", "csrf": web.csrf_token(sid(v))}).status_code == 403
-    a.post("/netmon/expected/remove", data={"target": "10.40.0.121", "csrf": tok})
+    assert v.post("/darpan/expected", data={"target": "10.40.0.122", "reason": "x", "csrf": web.csrf_token(sid(v))}).status_code == 403
+    a.post("/darpan/expected/remove", data={"target": "10.40.0.121", "csrf": tok})
     assert "10.40.0.121" not in get_setting(web.conn, EXPECTED_KEY, {})
 
 

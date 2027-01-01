@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""m0nitor development status: validate docs/roadmap.json and generate everything derived from it.
+"""Darpan development status: validate docs/roadmap.json and generate everything derived from it.
 
     python3 scripts/dev_status.py               regenerate the files below
     python3 scripts/dev_status.py --check       exit 1 if a generated file is out of date (CI)
@@ -103,15 +103,15 @@ def read(rel: str) -> str:
 
 
 def app_version() -> str:
-    m = re.search(r'__version__\s*=\s*"([^"]+)"', read("app/netmon/__init__.py"))
+    m = re.search(r'__version__\s*=\s*"([^"]+)"', read("app/darpan/__init__.py"))
     if not m:
-        raise RoadmapError("app/netmon/__init__.py has no __version__")
+        raise RoadmapError("app/darpan/__init__.py has no __version__")
     return m.group(1)
 
 
 def vendor_profiles() -> dict[str, dict]:
-    """PROFILES from app/netmon/vendors.py, read with ast (the app's dependencies are not needed)."""
-    tree = ast.parse(read("app/netmon/vendors.py"))
+    """PROFILES from app/darpan/vendors.py, read with ast (the app's dependencies are not needed)."""
+    tree = ast.parse(read("app/darpan/vendors.py"))
     consts = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
@@ -130,7 +130,7 @@ def vendor_profiles() -> dict[str, dict]:
                 out[k.value] = {"name": args[0].value, "status": status, "parser": lit("parser"),
                                 "decisions": lit("decisions", False), "response": lit("response")}
             return out
-    raise RoadmapError("PROFILES not found in app/netmon/vendors.py")
+    raise RoadmapError("PROFILES not found in app/darpan/vendors.py")
 
 
 def parser_tested(parser: str | None) -> bool:
@@ -323,7 +323,7 @@ def compute(data: dict, version: str, profiles: dict) -> dict:
                                   "blocked_by") if k in i}
 
     return {
-        "schema": SCHEMA, "project": "m0nitor", "version": version, "asOf": data["asOf"], "source": ROADMAP_JSON,
+        "schema": SCHEMA, "project": "Darpan", "version": version, "asOf": data["asOf"], "source": ROADMAP_JSON,
         "methodology": "docs/roadmap-methodology.md",
         "method": {
             "scope": "Current-release features only. Future-release items and verification tasks are listed, never counted.",
@@ -368,16 +368,16 @@ def svg(stats: dict, theme: str) -> str:
     rows = (len(cats) + 1) // 2
     top = 214
     H = top + rows * 24 + 30
-    desc = (f"m0nitor v{stats['version']}, {o['features']} current-release features: development completion "
+    desc = (f"Darpan v{stats['version']}, {o['features']} current-release features: development completion "
             f"{o['development']['percent']}%, testing and validation {o['testing']['percent']}%, production readiness "
             f"{o['readiness']['percent']}%.")
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
            f'aria-labelledby="title desc">',
-           '<title id="title">m0nitor development status</title>', f'<desc id="desc">{escape(desc)}</desc>',
+           '<title id="title">Darpan development status</title>', f'<desc id="desc">{escape(desc)}</desc>',
            '<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}'
            f'.t{{fill:{th["t"]}}}.m{{fill:{th["m"]}}}.k{{fill:{th["k"]}}}</style>',
            f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="{th["bg"]}" stroke="{th["stroke"]}"/>',
-           f'<text class="t" x="{X0}" y="38" font-size="18" font-weight="600">m0nitor development status</text>',
+           f'<text class="t" x="{X0}" y="38" font-size="18" font-weight="600">Darpan development status</text>',
            f'<text class="m" x="{W - 24}" y="38" font-size="13" text-anchor="end">v{escape(stats["version"])} · '
            f'{o["features"]} current-release features · as of {escape(stats["asOf"])}</text>']
     sub = {
@@ -471,9 +471,9 @@ def roadmap_md(data: dict, stats: dict) -> str:
     o = stats["_overall"]
     items = data["items"]
     cur = counted(items)
-    L = ["# m0nitor roadmap", "",
+    L = ["# Darpan roadmap", "",
          "<!-- Generated from docs/roadmap.json by scripts/dev_status.py. Do not edit by hand. -->", "",
-         "Not commitments; items are ordered roughly by value within each category. m0nitor is **pre-release**: it "
+         "Not commitments; items are ordered roughly by value within each category. Darpan is **pre-release**: it "
          "runs in production on the maintainer's network, there is no installer yet and interfaces may change "
          "between versions.", "",
          "<picture>", '  <source media="(prefers-color-scheme: dark)" srcset="dev-status-dark.svg">',
@@ -567,7 +567,7 @@ def roadmap_md(data: dict, stats: dict) -> str:
           "CI checks this for every pull request and push "
           "([dev-status workflow](../.github/workflows/dev-status.yml)).",
           "4. A vendor moves to verified only through the [field validation](field-validation.md) procedure: change "
-          "its profile in `app/netmon/vendors.py` and its `real_device` entry in the roadmap together (CI checks "
+          "its profile in `app/darpan/vendors.py` and its `real_device` entry in the roadmap together (CI checks "
           "that they agree).", ""]
     return "\n".join(L)
 
@@ -590,7 +590,7 @@ def vendor_md(stats: dict) -> str:
     v = stats["vendors"]
     yn = {"yes": "✅ yes", "no": "—", "pass": "✅ pass", "none": "—", "n/a": "n/a"}
     L = ["# Vendor compatibility matrix", "",
-         "<!-- Generated from docs/roadmap.json and app/netmon/vendors.py by scripts/dev_status.py. -->", "",
+         "<!-- Generated from docs/roadmap.json and app/darpan/vendors.py by scripts/dev_status.py. -->", "",
          f"**{v['verified_on_hardware']} of {v['total']}** device profiles are verified on a real device; "
          f"{v['vendor_parser_unverified']} have a vendor parser that passes synthetic tests only; "
          f"{v['generic_unverified']} are generic profiles (flows, SNMP, syslog stored and categorized by keyword, no "

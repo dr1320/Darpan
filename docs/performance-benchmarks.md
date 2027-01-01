@@ -1,7 +1,7 @@
 # Performance benchmarks
 
 `bench/` holds the benchmark harness. It runs only when an operator starts it. It uses synthetic data only, from
-documentation (RFC 5737) and private address ranges. Results are written as JSON to `/opt/netmon/data/benchmarks/`,
+documentation (RFC 5737) and private address ranges. Results are written as JSON to `/opt/darpan/data/benchmarks/`,
 and the [capacity planner](capacity-planning.md) lists them there. New reports are owner-only.
 When run with sudo at the default destination, the harness gives the report to the app user
 (UID 10001). A custom output directory keeps the invoking user's ownership.
@@ -22,7 +22,7 @@ sudo python3 bench/bench.py component            # defaults: --cpus 4 --memory 4
 * Creates Akvorado's `flows` table (`bench/flows_schema.sql`, the upstream schema). Inserts `rate × hours × 3600`
   synthetic rows in 100,000-row batches spread over the simulated period, then runs five dashboard-style queries
   seven times each.
-* Times netmon's syslog parser (`netmon.logingest.parse_line`) on synthetic OPNsense filterlog lines in the app
+* Times darpan's syslog parser (`darpan.logingest.parse_line`) on synthetic OPNsense filterlog lines in the app
   image, with 1 CPU and no network.
 * Checks free disk and RAM first and refuses to start if they are short.
 
@@ -85,7 +85,7 @@ One JSON file per run:
 |---|---|
 | `scope` | `component` or `pipeline` |
 | `hardware` | CPU model, vCPUs, RAM, virtualization, disks, kernel; `bench_cpus` / `bench_memory` = limits given to the run |
-| `versions` | ClickHouse version and image, netmon image, harness version |
+| `versions` | ClickHouse version and image, darpan image, harness version |
 | `workload` | simulated rate and period, rows, batch size; or flow format, rates and step length |
 | `environment` | load average and number of other containers before and after; `shared_host` |
 | `result` | ingested and dropped rows, throughput, bytes per row, compression, query latency (server-side and wall-clock), parser lines/s; for pipeline runs, per-step sent / ingested / dropped / loss and `sustained_flows_per_s` |
@@ -98,7 +98,7 @@ One JSON file per run:
 | | |
 |---|---|
 | Hardware | KVM VM, 16 vCPU Intel Xeon Gold 5120 @ 2.20 GHz, 16 GB RAM, virtual disk; run limited to **4 vCPU, 4 GB** |
-| Versions | ClickHouse 26.3.62.3 (`clickhouse/clickhouse-server:26.3`), netmon 1.27, harness 1 |
+| Versions | ClickHouse 26.3.62.3 (`clickhouse/clickhouse-server:26.3`), darpan 1.27, harness 1 |
 | Conditions | **shared host**: the production stack (11 containers) kept running, load average ≈6.8 at the start. Figures are a lower bound |
 | Workload | 24 h simulated at 500 flow records/s = 43,200,000 rows; 100,000-row inserts |
 | Duration | 285 s |

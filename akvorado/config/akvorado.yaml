@@ -48,6 +48,6 @@ inlet: !include "inlet.yaml"
 outlet: !include "outlet.yaml"
 console: !include "console.yaml"
 
-# netmon: TCP flags per flow (OR of flags seen), used to tell unanswered connection attempts (SYN, no ACK) apart.
+# darpan: TCP flags per flow (OR of flags seen), used to tell unanswered connection attempts (SYN, no ACK) apart.
 schema:
   enabled: [TCPFlags]

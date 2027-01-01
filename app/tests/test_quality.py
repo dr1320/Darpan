@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from netmon import quality as Q
+from darpan import quality as Q
 
 NOW = 1_800_000_000.0
 
@@ -161,27 +161,27 @@ def test_health_and_overview(cfg, conn):
 
 def test_page_roles_and_actions(monkeypatch):
     from test_web import ADMINPW, VIEWPW, client, sid, web
-    from netmon import quality_views
+    from darpan import quality_views
     monkeypatch.setattr(quality_views, "ch", QCH())
     web.conn.execute("DELETE FROM probes")
     web.conn.commit()
     v, ad = client("viewer1", VIEWPW), client("admin", ADMINPW)
-    page = v.get("/netmon/quality").text
+    page = v.get("/darpan/quality").text
     assert "Probes are opt-in" in page and "never runs bandwidth tests" in page and "Admins add and change probes" in page
-    assert v.post("/netmon/quality/recommended", data={"site": "site-a", "csrf": web.csrf_token(sid(v))}).status_code == 403
+    assert v.post("/darpan/quality/recommended", data={"site": "site-a", "csrf": web.csrf_token(sid(v))}).status_code == 403
     tok = web.csrf_token(sid(ad))
-    assert "Add the recommended probes" in ad.get("/netmon/quality").text
-    r = ad.post("/netmon/quality/recommended", data={"site": "site-a", "csrf": tok}, follow_redirects=False)
+    assert "Add the recommended probes" in ad.get("/darpan/quality").text
+    r = ad.post("/darpan/quality/recommended", data={"site": "site-a", "csrf": tok}, follow_redirects=False)
     assert r.status_code == 303 and web.conn.execute("SELECT count(*) FROM probes").fetchone()[0] >= 3
-    assert ad.post("/netmon/quality/add", data={"site": "site-a", "kind": "https", "target": "http://x", "csrf": tok}).status_code == 400
+    assert ad.post("/darpan/quality/add", data={"site": "site-a", "kind": "https", "target": "http://x", "csrf": tok}).status_code == 400
     pid = web.conn.execute("SELECT id FROM probes ORDER BY id LIMIT 1").fetchone()[0]
-    page = v.get("/netmon/quality").text
+    page = v.get("/darpan/quality").text
     assert "learning" in page or "no data" in page
     assert "None: no probe had two bad rounds" in page
-    assert ad.post(f"/netmon/quality/{pid}/toggle", data={"csrf": tok}, follow_redirects=False).status_code == 303
+    assert ad.post(f"/darpan/quality/{pid}/toggle", data={"csrf": tok}, follow_redirects=False).status_code == 303
     assert web.conn.execute("SELECT enabled FROM probes WHERE id=?", (pid,)).fetchone()[0] == 0
-    assert ad.post(f"/netmon/quality/{pid}/delete", data={"csrf": tok}, follow_redirects=False).status_code == 303
-    assert ad.post("/netmon/quality/99999/delete", data={"csrf": tok}).status_code == 404
+    assert ad.post(f"/darpan/quality/{pid}/delete", data={"csrf": tok}, follow_redirects=False).status_code == 303
+    assert ad.post("/darpan/quality/99999/delete", data={"csrf": tok}).status_code == 404
     assert web.conn.execute("SELECT count(*) FROM audit WHERE action LIKE 'probe_%'").fetchone()[0] >= 4
-    j = v.get("/netmon/api/attention").json()
+    j = v.get("/darpan/api/attention").json()
     assert "quality_count" in j

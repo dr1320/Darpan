@@ -1,0 +1,14 @@
+[Unit]
+Description=Darpan: read-only host facts for capacity planning
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/darpan-hostinfo
+Nice=10
+IOSchedulingClass=idle
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/darpan/data
+PrivateTmp=yes
+NoNewPrivileges=yes

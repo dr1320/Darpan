@@ -44,7 +44,7 @@ BAD = {"FAIL", "NOT RUN", "UNAVAILABLE"}
 
 
 def version() -> str:
-    m = re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "app/netmon/__init__.py").read_text(encoding="utf-8"))
+    m = re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "app/darpan/__init__.py").read_text(encoding="utf-8"))
     return m.group(1) if m else "unknown"
 
 

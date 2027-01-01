@@ -1,6 +1,6 @@
 import json
 
-from netmon import profile
+from darpan import profile
 
 
 def test_classify_names_functions_and_ignores_one_off_clients():
@@ -17,7 +17,7 @@ def test_classify_names_functions_and_ignores_one_off_clients():
 
 
 def test_server_profile_has_declared_role_and_expected_reason(cfg, conn):
-    from netmon.core import EXPECTED_KEY, put_setting
+    from darpan.core import EXPECTED_KEY, put_setting
     put_setting(conn, EXPECTED_KEY, {"10.40.0.240": {"reason": "known relay", "by": "t", "ts": 0}}, "t")
     p = profile.server_profile(cfg, conn, None, "10.40.0.240")
     assert p["declared_role"] == "mail+dns" and p["expected_device"] == "known relay"
@@ -25,7 +25,7 @@ def test_server_profile_has_declared_role_and_expected_reason(cfg, conn):
 
 
 def test_alert_ai_evidence_carries_server_function(monkeypatch):
-    from netmon import views, web
+    from darpan import views, web
     monkeypatch.setattr(views, "server_profile", lambda c, n, d, ip: {"declared_role": web.cfg.asset(ip).get("role"), "observed_role": "mail"})
     ctx = views.asset_context("10.40.0.240")
     assert ctx["kind"] == "internal server" and ctx["declared_role"] == "mail+dns" and ctx["observed_role"] == "mail"
@@ -36,5 +36,5 @@ def test_alert_ai_evidence_carries_server_function(monkeypatch):
     ctx = views.asset_context("203.0.113.179", a)
     assert ctx["kind"] == "shared outbound NAT address"
     assert ctx["likely_internal_hosts"] == [{"host": "10.40.0.8", "declared_role": "backup", "observed_role": "mail"}]
-    from netmon.ai import SYSTEM
+    from darpan.ai import SYSTEM
     assert "declared_role" in SYSTEM and "observed_role" in SYSTEM

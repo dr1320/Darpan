@@ -2,8 +2,8 @@
 past the batch when the insert failed, so the retry started after it and those log lines were lost."""
 import pytest
 
-from netmon import logingest
-from netmon.core import get_state
+from darpan import logingest
+from darpan.core import get_state
 
 LINES = [
     ('1793290000 10.40.0.1 <134>1 2026-10-29T12:21:53-04:00 fw.example filterlog 21562 - [meta sequenceId="1"] '

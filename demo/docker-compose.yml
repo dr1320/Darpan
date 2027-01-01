@@ -1,8 +1,8 @@
-# m0nitor demo: synthetic data on an isolated network.
+# Darpan demo: synthetic data on an isolated network.
 #   docker compose -f demo/docker-compose.yml up -d --build
 # The "demo" network is internal (no route to the Internet or your LAN), so nothing in the demo can reach a
 # firewall, OpenAI or any notification service. To open the UI from a browser see docs/demo.md (view.yml).
-name: m0nitor-demo
+name: darpan-demo
 services:
   clickhouse:
     image: clickhouse/clickhouse-server:26.3
@@ -15,16 +15,16 @@ services:
       interval: 5s
       retries: 30
   seed:
-    image: m0nitor-demo-app
+    image: darpan-demo-app
     build: ../app
     command: ["python", "/demo/seed.py", "init"]
     user: "0"                              # one-shot: prepares the volumes, then hands them to uid 10001
     environment: &env
-      NETMON_CONFIG: /demo/config.yaml
-      NETMON_DB: /data/netmon.db
-      NETMON_GEOIP_DB: /demo-data/geoip.csv
-      NETMON_ADMIN_PASSWORD_FILE: /run/demo/admin_password
-      NETMON_MASTER_KEY_FILE: /run/demo/master.key
+      DARPAN_CONFIG: /demo/config.yaml
+      DARPAN_DB: /data/darpan.db
+      DARPAN_GEOIP_DB: /demo-data/geoip.csv
+      DARPAN_ADMIN_PASSWORD_FILE: /run/demo/admin_password
+      DARPAN_MASTER_KEY_FILE: /run/demo/master.key
       DEMO_DAYS: "4"
     volumes: &vols
       - ./:/demo:ro
@@ -35,7 +35,7 @@ services:
     depends_on:
       clickhouse: {condition: service_healthy}
   app:
-    image: m0nitor-demo-app
+    image: darpan-demo-app
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -46,7 +46,7 @@ services:
     depends_on:
       seed: {condition: service_completed_successfully}
   feeder:
-    image: m0nitor-demo-app
+    image: darpan-demo-app
     command: ["python", "/demo/seed.py", "feed"]
     user: "10001"
     environment: *env

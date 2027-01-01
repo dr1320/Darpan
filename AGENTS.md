@@ -31,8 +31,8 @@ it, so the two cannot drift apart. Do not copy the standards into this file.
 Run what applies and report the actual results:
 
 ```sh
-docker build --build-arg DEV=1 -t netmon-app:test app
-docker run --rm --network none netmon-app:test python -m pytest -q -p no:cacheprovider tests
+docker build --build-arg DEV=1 -t darpan-app:test app
+docker run --rm --network none darpan-app:test python -m pytest -q -p no:cacheprovider tests
 pipx run ruff==0.8.4 check app scripts
 python3 scripts/quality_metrics.py --check
 python3 -m unittest scripts/test_quality_metrics.py scripts/test_dev_status.py

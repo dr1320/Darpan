@@ -109,8 +109,8 @@ class HostOutputPermissions(unittest.TestCase):
         self.root = Path(folder.name)
         self.path = self.root / "snapshot.json"
         helpers = Path(__file__).resolve().parents[1] / "host"
-        self.sites = runpy.run_path(str(helpers / "netmon-apply-sites"))["status"]
-        self.info = runpy.run_path(str(helpers / "netmon-hostinfo"))["main"]
+        self.sites = runpy.run_path(str(helpers / "darpan-apply-sites"))["status"]
+        self.info = runpy.run_path(str(helpers / "darpan-hostinfo"))["main"]
         self.sites.__globals__["STATUS"] = str(self.path)
         self.info.__globals__.update(OUT=str(self.path), DEFAULT_OUT=str(self.path), run=Mock(return_value=""),
                                      lscpu=Mock(return_value={}), nics=Mock(return_value=[]), disks=Mock(return_value=[]),
@@ -170,7 +170,7 @@ class ConfigurationPermissions(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.config = self.root / "config"
-        helper = Path(__file__).resolve().parents[1] / "host" / "netmon-apply-sites"
+        helper = Path(__file__).resolve().parents[1] / "host" / "darpan-apply-sites"
         self.write = runpy.run_path(str(helper))["write_if_changed"]
         self.apply = self.write.__globals__["apply_caddy"]
 
@@ -224,7 +224,7 @@ class ConfigurationPermissions(unittest.TestCase):
     def test_legacy_temp_path_is_never_opened(self):
         target = self.root / "unrelated"
         target.write_text("untouched")
-        legacy = self.root / "config.netmon-tmp"
+        legacy = self.root / "config.darpan-tmp"
         legacy.symlink_to(target)
         self.write(str(self.config), "settings")
         self.assertEqual(target.read_text(), "untouched")
@@ -242,7 +242,7 @@ class ConfigurationPermissions(unittest.TestCase):
         self.config.chmod(0o600)
         compose = self.root / "docker-compose.yml"
         compose.write_text("image: example.invalid/test")
-        old_name = self.root / "config.netmon-new"
+        old_name = self.root / "config.darpan-new"
         old_name.write_text("unrelated")
         for fail_at in (0, 1):
             with self.subTest(fail_at=fail_at):

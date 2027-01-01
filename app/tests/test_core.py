@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from netmon.core import audit
+from darpan.core import audit
 
 
 def test_exposure_and_attribution(cfg):
@@ -29,7 +29,7 @@ def test_audit_append_only(conn):
 
 
 def test_map_pairs_name_firewall_wan_aliases_nat_and_rdns(cfg, monkeypatch):
-    from netmon.dash import Dash
+    from darpan.dash import Dash
     monkeypatch.setitem(cfg.raw, "fw_addrs", {"198.51.100.230": {"iface": "WAN", "descr": "app.example.com", "site": "site-a"}})
     monkeypatch.setitem(cfg.raw, "binat", [{"external": "198.51.100.230", "internal": "10.40.0.8", "site": "site-a"}])
     assert cfg.fw_label("203.0.113.179") == "WAN"            # the site's own WAN (outbound NAT) address
@@ -47,7 +47,7 @@ def test_map_pairs_name_firewall_wan_aliases_nat_and_rdns(cfg, monkeypatch):
 
 
 def test_merged_pairs_keep_every_internal_name():
-    from netmon.dash import merge_pairs
+    from darpan.dash import merge_pairs
     a = {"src": "45.83.64.9", "dst": "203.0.113.179", "dir": "in", "b": 5, "flows": 1, "src_inner": [], "dst_inner": ["10.40.0.31"]}
     b = {**a, "b": 7, "dst_inner": ["monitor"]}
     (m,) = merge_pairs([a, b])
@@ -57,7 +57,7 @@ def test_merged_pairs_keep_every_internal_name():
 def test_clickhouse_queries_are_memory_bounded(monkeypatch):
     """v1.81: every query carries a per-query memory cap and spills large GROUP BYs, so one query cannot grow
     ClickHouse until the kernel kills it."""
-    from netmon import core
+    from darpan import core
     seen = {}
 
     class R:
@@ -77,7 +77,7 @@ def test_clickhouse_queries_are_memory_bounded(monkeypatch):
 def test_remote_partner_query_avoids_per_group_topk():
     """v1.81: topKWeighted over the address string per remote needed up to 14 GiB; the partner is now argMax."""
     import inspect
-    from netmon import dash
+    from darpan import dash
     src = inspect.getsource(dash)
     assert "topKWeighted(1)({LOCAL_IP}" not in src and "argMax(" in dash.LOCAL_PEER
 
@@ -122,7 +122,7 @@ def _overlap(d, sc, n=4):
 def test_identical_concurrent_queries_run_once(cfg):
     """Background cache refreshes of several pages asked ClickHouse for the same 40-second NAT attribution scan at the
     same moment (twice per window step); identical concurrent queries now share one run."""
-    from netmon.dash import Dash
+    from darpan.dash import Dash
     d = Dash(cfg, _SlowCH())
     out = _overlap(d, d.scope(range_key="24h"))
     assert d.ch.calls == 1 and out == [[{"n": 1}]] * 4
@@ -131,7 +131,7 @@ def test_identical_concurrent_queries_run_once(cfg):
 
 
 def test_failed_shared_query_fails_every_waiter_and_is_not_cached(cfg):
-    from netmon.dash import Dash
+    from darpan.dash import Dash
     d = Dash(cfg, _SlowCH(fail=True))
     out = _overlap(d, d.scope(range_key="24h"))
     assert d.ch.calls == 1 and len(out) == 4 and all(isinstance(x, RuntimeError) for x in out)
@@ -152,7 +152,7 @@ class _CountCH:
 def test_seven_day_nat_attribution_steps_hourly_and_runs_once_per_hour(cfg):
     """The 7-day attribution scan (~500M flow records) ran every 5 minutes; its window now ends on the last full hour
     and is computed once for that hour, whatever the page's 5-minute step (v1.88)."""
-    from netmon.dash import Dash, Scope
+    from darpan.dash import Dash, Scope
     d = Dash(cfg, _CountCH())
     d.quality_source = None
     assert d.nat_ips(cfg["sites"]), "fixture needs a shared NAT address"
@@ -174,7 +174,7 @@ def test_seven_day_nat_attribution_steps_hourly_and_runs_once_per_hour(cfg):
 
 
 def test_shorter_windows_keep_their_own_nat_attribution_window(cfg):
-    from netmon.dash import Dash, Scope
+    from darpan.dash import Dash, Scope
     d = Dash(cfg, _CountCH())
     d.quality_source = None
     hour = (int(time.time()) // 3600 - 2) * 3600

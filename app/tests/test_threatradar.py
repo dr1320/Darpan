@@ -1,6 +1,6 @@
-from netmon import threatradar as tr
-from netmon.core import get_state, set_state
-from netmon.detect import Detector
+from darpan import threatradar as tr
+from darpan.core import get_state, set_state
+from darpan.detect import Detector
 
 # same structure as the ExploitHound Threat Radar page; ids from the reserved-looking 2099 range (synthetic)
 PAGE = """<section id="confirmed"><table>
@@ -99,6 +99,6 @@ def test_ids_findings_marked_and_optionally_raised(cfg, conn, monkeypatch):
 
 
 def test_lookup_before_any_feed_was_fetched(conn):
-    from netmon import threatradar as tr
+    from darpan import threatradar as tr
     tr._cache.update({"ts": None, "data": None})
     assert tr.lookup(conn, ["CVE-2021-44228"]) == [] and tr.software_matches(conn, ["nextcloud"]) == []

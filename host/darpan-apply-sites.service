@@ -1,0 +1,7 @@
+[Unit]
+Description=darpan: apply firewall/site list (ufw senders, rsyslog, Akvorado exporters)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/darpan-apply-sites

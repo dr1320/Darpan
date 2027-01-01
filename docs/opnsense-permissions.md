@@ -14,7 +14,7 @@ Privilege names and the endpoints they cover are taken from OPNsense Core's `ACL
 ### Create the user
 
 1. **System → Access → Users → +**
-   - Username e.g. `netmon`, a long random password (it is never used to log in), login shell `/sbin/nologin`.
+   - Username e.g. `darpan`, a long random password (it is never used to log in), login shell `/sbin/nologin`.
    - **Not** in the `admins` group. **Do not** grant *All pages*.
 2. **Effective Privileges → edit**: add the privileges from the table for the features you want. Save.
 3. **API keys → +**: downloads `apikey.txt` (key and secret).
@@ -27,9 +27,9 @@ Privilege names and the endpoints they cover are taken from OPNsense Core's `ACL
 
 | Privilege (OPNsense name) | Needed for | Used for | Endpoints Darpan calls |
 |---|---|---|---|
-| **Diagnostics: PF Table IP addresses** | blocking | Manual blocks and auto-response: add/remove addresses in the `netmon_block` and `netmon_auto` aliases | `api/firewall/alias_util/*` |
-| **Firewall: Alias: Edit** | blocking setup | Create the `netmon_block` / `netmon_auto` aliases (Settings → Auto-response → Create) | `api/firewall/alias/search_item`, `add_item`, `reconfigure` |
-| **Firewall: Categories** | blocking setup | Create the `netmon` category that tags Darpan's rules and aliases | `api/firewall/category/search_item`, `add_item` |
+| **Diagnostics: PF Table IP addresses** | blocking | Manual blocks and auto-response: add/remove addresses in the `darpan_block` and `darpan_auto` aliases | `api/firewall/alias_util/*` |
+| **Firewall: Alias: Edit** | blocking setup | Create the `darpan_block` / `darpan_auto` aliases (Settings → Auto-response → Create) | `api/firewall/alias/search_item`, `add_item`, `reconfigure` |
+| **Firewall: Categories** | blocking setup | Create the `darpan` category that tags Darpan's rules and aliases | `api/firewall/category/search_item`, `add_item` |
 | **Firewall: Rules [new]** | blocking setup, GeoIP policy | Create, check and repair Darpan's 4 floating block rules (and the on/off switch); read the GeoIP block policy shown on Countries | `api/firewall/filter/search_rule`, `add_rule`, `get_rule`, `toggle_rule`, `apply` |
 | **Diagnostics: Show States** | optional | Drop existing connections of an address when it is blocked; without it, established connections continue until they close | `api/diagnostics/firewall/query_states`, `del_state` |
 | **Firewall: NAT: 1:1** | recommended | Attribute outbound traffic of servers that have their own public address (hourly sync) | `api/firewall/one_to_one/search_rule` |
@@ -49,7 +49,7 @@ Notes:
   to let Darpan create them for you and repair them if they are changed.
 - *Diagnostics: PF Table IP addresses* lets the user change **any** alias through `alias_util`; Darpan only ever
   touches its own aliases, and *Firewall: Rules [new]* is only used on rules whose UUID Darpan recorded and whose
-  description starts with `netmon:`.
+  description starts with `darpan:`.
 - *Diagnostics: ARP Table* covers `search_arp` only, not the legacy `getArp` endpoint. Darpan uses `search_arp` and
   falls back to `getArp` only on older releases.
 - Read-only alternatives exist for some features (*Firewall: Aliases* can list aliases but not create them); Darpan
@@ -71,7 +71,7 @@ In **System → User Manager**, create a dedicated user with **only** these priv
 
 | Privilege | Used for |
 |---|---|
-| `api-v2-firewall-aliases-get` | Find the `netmon_block` alias |
+| `api-v2-firewall-aliases-get` | Find the `darpan_block` alias |
 | `api-v2-firewall-alias-patch` | Replace the alias address list (one address added or removed) |
 
 Name sync, rule creation, state dropping and ARP discovery are OPNsense-only today.

@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from netmon import hunt as H
+from darpan import hunt as H
 
 
 def test_classify_and_parse():
@@ -58,11 +58,11 @@ class HuntCH:
             return [{"e": "fw-a", "l": "10.40.0.8", "r": "198.51.100.66", "inb": 1, "first": t, "last": t + 600, "n": 40, "b": 5000, "asn": 64500},
                     {"e": "fw-a", "l": self.nat, "r": "198.51.100.66", "inb": 0, "first": t, "last": t + 600, "n": 40, "b": 900, "asn": 64500},
                     {"e": "fw-a", "l": self.nat, "r": "203.0.113.77", "inb": 0, "first": t, "last": t + 60, "n": 3, "b": 300, "asn": 13335}]
-        if "netmon.dns_events" in sql and "GROUP BY site, l, q" in sql:
+        if "darpan.dns_events" in sql and "GROUP BY site, l, q" in sql:
             if params["d0"] > t or params["d1"] < t:
                 return []
             return [{"site": "site-a", "l": "10.40.0.9", "q": "cdn.bad.example", "first": t, "last": t, "n": 2, "ans": ["203.0.113.77"]}]
-        if "netmon.fw_events" in sql:
+        if "darpan.fw_events" in sql:
             if params["d0"] > t or params["d1"] < t:
                 return []
             return [{"site": "site-a", "action": "block", "s": "198.51.100.66", "d": "10.40.0.20", "first": t, "last": t, "n": 5}]
@@ -157,22 +157,22 @@ def test_feed_fetch_https_only_and_size_limited(conn):
 def test_pages_roles_and_finding_from_match(monkeypatch):
     from test_incidents import ANALYSTPW
     from test_web import ADMINPW, VIEWPW, client, sid, web
-    from netmon import hunt_views
+    from darpan import hunt_views
     monkeypatch.setattr(hunt_views.H, "start", lambda *a: None)
     v, an, ad = client("viewer1", VIEWPW), client("analyst1", ANALYSTPW), client("admin", ADMINPW)
-    assert "evidence to investigate, not proof" in v.get("/netmon/hunt").text
-    assert v.post("/netmon/hunt/run", data={"adhoc": "198.51.100.5", "csrf": web.csrf_token(sid(v))}).status_code == 403
+    assert "evidence to investigate, not proof" in v.get("/darpan/hunt").text
+    assert v.post("/darpan/hunt/run", data={"adhoc": "198.51.100.5", "csrf": web.csrf_token(sid(v))}).status_code == 403
     tok = web.csrf_token(sid(an))
-    assert an.post("/netmon/hunt/lists", data={"name": "feed", "url": "https://feeds.example/x", "csrf": tok}).status_code == 403   # feeds: admin
-    r = an.post("/netmon/hunt/lists", data={"name": "IR case 12", "source": "partner CERT", "text": "198.51.100.5\nbad.example", "csrf": tok},
+    assert an.post("/darpan/hunt/lists", data={"name": "feed", "url": "https://feeds.example/x", "csrf": tok}).status_code == 403   # feeds: admin
+    r = an.post("/darpan/hunt/lists", data={"name": "IR case 12", "source": "partner CERT", "text": "198.51.100.5\nbad.example", "csrf": tok},
                 follow_redirects=False)
     assert r.status_code == 303 and "2%20indicators" in r.headers["location"]
     for x in web.conn.execute("SELECT id FROM hunt_runs WHERE status IN ('queued','running','cancelling')"):
         web.conn.execute("UPDATE hunt_runs SET status='cancelled' WHERE id=?", (x[0],))
     web.conn.commit()
-    r = an.post("/netmon/hunt/run", data={"adhoc": "198.51.100.5", "period": "24h", "csrf": tok}, follow_redirects=False)
+    r = an.post("/darpan/hunt/run", data={"adhoc": "198.51.100.5", "period": "24h", "csrf": tok}, follow_redirects=False)
     rid = int(r.headers["location"].rsplit("/", 1)[1])
-    assert "is queued" in an.get(f"/netmon/hunt/{rid}").text
+    assert "is queued" in an.get(f"/darpan/hunt/{rid}").text
     now = time.time()
     web.conn.execute("UPDATE hunt_runs SET status='done', summary=? WHERE id=?",
                      (json.dumps({"indicators": {"ip": 1}, "matched_indicators": 1, "matches": 1, "devices": 1, "coverage": []}), rid))
@@ -181,10 +181,10 @@ def test_pages_roles_and_finding_from_match(monkeypatch):
                                                                   3, 100, "traffic to it", json.dumps({"lists": ["IR case 12"], "confidence": "high",
                                                                                                         "published": now + 9999, "before_published": True}))).lastrowid
     web.conn.commit()
-    page = v.get(f"/netmon/hunt/{rid}").text
+    page = v.get(f"/darpan/hunt/{rid}").text
     assert "before the indicator was published" in page and "Create a finding" not in page
-    r = an.post(f"/netmon/hunt/match/{mid}/finding", data={"csrf": tok}, follow_redirects=False)
+    r = an.post(f"/darpan/hunt/match/{mid}/finding", data={"csrf": tok}, follow_redirects=False)
     a = web.conn.execute("SELECT * FROM alerts WHERE id=?", (int(r.headers["location"].rsplit("/", 1)[1]),)).fetchone()
     assert a["rule"] == "indicator_match" and a["severity"] == "low" and "not notified" in a["notify_status"]   # before publication: low
-    assert "Indicator match" in v.get(f"/netmon/alert/{a['id']}").text
-    assert ad.post("/netmon/hunt/lists/999/fetch", data={"csrf": web.csrf_token(sid(ad))}).status_code == 400
+    assert "Indicator match" in v.get(f"/darpan/alert/{a['id']}").text
+    assert ad.post("/darpan/hunt/lists/999/fetch", data={"csrf": web.csrf_token(sid(ad))}).status_code == 400

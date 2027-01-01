@@ -42,10 +42,10 @@ a test message to it succeeded. Credentials are stored as secrets and never show
 
 ## Blocking and auto-response (optional, off by default)
 
-- **Block requests**: approval-gated blocks through one firewall alias created for Darpan (`netmon_block`). An admin confirms each
+- **Block requests**: approval-gated blocks through one firewall alias created for Darpan (`darpan_block`). An admin confirms each
   block, and can confirm their own request: this is not two-person approval. See [BLOCKING.md](BLOCKING.md).
 - **Auto-response** (Settings → Auto-response): brute force, high-severity IDS signatures and floods — never scans —
-  can add addresses to Darpan's own second alias (`netmon_auto`) with an expiry. With `auto_setup` on (default)
+  can add addresses to Darpan's own second alias (`darpan_auto`) with an expiry. With `auto_setup` on (default)
   it also creates its aliases and floating block rules on the firewall. It ships in **dry run**; every candidate decision is logged
   with the guardrail that stopped it. Guardrails include protected addresses, established-client checks and rate
   limits. Darpan only changes firewall objects it created and recorded.

@@ -6,8 +6,8 @@ from fastapi import HTTPException
 
 from test_web import ADMINPW, VIEWPW, client, sid, web
 
-from netmon import wallboards as W
-from netmon.core import get_state
+from darpan import wallboards as W
+from darpan.core import get_state
 
 
 def test_clean_layout_bounds_types_and_options():
@@ -67,56 +67,56 @@ def _bid(name):
 def test_pages_api_save_export_import():
     a = client("admin", ADMINPW)
     bid = _bid("World traffic flows")
-    d = a.get(f"/netmon/api/wallboards/{bid}").json()
+    d = a.get(f"/darpan/api/wallboards/{bid}").json()
     assert d["catalog"]["flowmap"]["opts"] and d["catalog"]["flowmap"]["cat"] == "Maps" and "15m" in d["ranges"]
     assert d["layout"]["widgets"][0]["opts"]["particles"] is True
-    page = a.get(f"/netmon/wallboards/{bid}").text
+    page = a.get(f"/darpan/wallboards/{bid}").text
     assert "flowmap.js" in page and 'data-theme-force="dark"' in page
-    kiosk = a.get(f"/netmon/wallboards/{bid}?kiosk=1").text
+    kiosk = a.get(f"/darpan/wallboards/{bid}?kiosk=1").text
     assert '<html lang="en" data-theme="dark">' in kiosk and "data-theme-toggle" not in kiosk
-    edit = a.get(f"/netmon/wallboards/{bid}/edit").text
+    edit = a.get(f"/darpan/wallboards/{bid}/edit").text
     assert "wallboard-edit.js" in edit and 'id="wbpal"' in edit and 'id="wbvirt"' in edit
 
     tok = web.csrf_token(sid(a))
     other = _bid("NOC overview")
     lay = {**d["layout"], "next": other, "next_after": 45, "widgets": d["layout"]["widgets"] + [{"type": "text", "w": 4, "h": 1, "opts": {"text": "Hello NOC"}}]}
-    assert a.post(f"/netmon/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": lay}, headers={"x-csrf": "bad"}).status_code == 403
-    r = a.post(f"/netmon/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": lay}, headers={"x-csrf": tok})
+    assert a.post(f"/darpan/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": lay}, headers={"x-csrf": "bad"}).status_code == 403
+    r = a.post(f"/darpan/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": lay}, headers={"x-csrf": tok})
     assert r.status_code == 200 and r.json()["layout"]["next"] == other
     # a board cannot rotate to itself
     self_lay = {**lay, "next": bid}
-    assert a.post(f"/netmon/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": self_lay}, headers={"x-csrf": tok}).json()["layout"]["next"] == 0
-    a.post(f"/netmon/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": lay}, headers={"x-csrf": tok})
-    assert "then NOC overview after 45 s" in a.get("/netmon/wallboards").text
+    assert a.post(f"/darpan/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": self_lay}, headers={"x-csrf": tok}).json()["layout"]["next"] == 0
+    a.post(f"/darpan/api/wallboards/{bid}", json={"name": "World traffic flows", "layout": lay}, headers={"x-csrf": tok})
+    assert "then NOC overview after 45 s" in a.get("/darpan/wallboards").text
 
-    ex = a.get(f"/netmon/api/wallboards/{bid}/export")
+    ex = a.get(f"/darpan/api/wallboards/{bid}/export")
     assert ex.status_code == 200 and "attachment" in ex.headers["content-disposition"]
     doc = ex.json()
     assert doc["name"] == "World traffic flows" and doc["layout"]["widgets"][-1]["opts"]["text"] == "Hello NOC"
 
-    r = a.post("/netmon/wallboards/import", data={"csrf": tok, "name": "Imported flows", "json": json.dumps(doc)}, follow_redirects=False)
+    r = a.post("/darpan/wallboards/import", data={"csrf": tok, "name": "Imported flows", "json": json.dumps(doc)}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"].endswith("/edit")
     new = _bid("Imported flows")
-    got = a.get(f"/netmon/api/wallboards/{new}").json()["layout"]
+    got = a.get(f"/darpan/api/wallboards/{new}").json()["layout"]
     assert [w["type"] for w in got["widgets"]] == [w["type"] for w in doc["layout"]["widgets"]]
-    r = a.post("/netmon/wallboards/import", files={"file": ("b.json", json.dumps({"name": "From file", "layout": doc["layout"]}), "application/json")},
+    r = a.post("/darpan/wallboards/import", files={"file": ("b.json", json.dumps({"name": "From file", "layout": doc["layout"]}), "application/json")},
                data={"csrf": tok}, follow_redirects=False)
     assert r.status_code == 303 and _bid("From file")
-    assert a.post("/netmon/wallboards/import", data={"csrf": tok, "json": "{nope"}).status_code == 400
-    assert a.post("/netmon/wallboards/import", data={"csrf": tok, "json": json.dumps({"widgets": [{"type": "bogus"}]})}).status_code == 400
-    assert a.post("/netmon/wallboards/import", data={"csrf": "bad", "json": json.dumps(doc)}).status_code == 403
+    assert a.post("/darpan/wallboards/import", data={"csrf": tok, "json": "{nope"}).status_code == 400
+    assert a.post("/darpan/wallboards/import", data={"csrf": tok, "json": json.dumps({"widgets": [{"type": "bogus"}]})}).status_code == 400
+    assert a.post("/darpan/wallboards/import", data={"csrf": "bad", "json": json.dumps(doc)}).status_code == 403
 
 
 def test_viewers_can_watch_but_not_edit():
     v = client("viewer1", VIEWPW)
     bid = _bid("NOC overview")
-    assert v.get(f"/netmon/wallboards/{bid}").status_code == 200
-    assert v.get(f"/netmon/api/wallboards/{bid}/export").status_code == 200
-    assert "Import a wallboard" not in v.get("/netmon/wallboards").text
+    assert v.get(f"/darpan/wallboards/{bid}").status_code == 200
+    assert v.get(f"/darpan/api/wallboards/{bid}/export").status_code == 200
+    assert "Import a wallboard" not in v.get("/darpan/wallboards").text
     tok = web.csrf_token(sid(v))
-    assert v.post("/netmon/wallboards/import", data={"csrf": tok, "json": "{}"}).status_code == 403
-    assert v.post(f"/netmon/api/wallboards/{bid}", json={"layout": {}}, headers={"x-csrf": tok}).status_code == 403
-    assert v.get(f"/netmon/wallboards/{bid}/edit").status_code == 403
+    assert v.post("/darpan/wallboards/import", data={"csrf": tok, "json": "{}"}).status_code == 403
+    assert v.post(f"/darpan/api/wallboards/{bid}", json={"layout": {}}, headers={"x-csrf": tok}).status_code == 403
+    assert v.get(f"/darpan/wallboards/{bid}/edit").status_code == 403
 
 
 def test_legacy_layouts_gain_new_fields():
@@ -132,5 +132,5 @@ def test_kiosk_uses_the_resolved_board_id(monkeypatch):
     layout = W.clean_layout({})
     monkeypatch.setattr(W, "board", lambda bid: ({"id": 7, "name": "A & B"}, layout))
     html = W.wallboard_view(None, "untrusted-route-value", kiosk="1").body.decode()
-    assert 'data-id="7"' in html and 'href="/netmon/wallboards/7"' in html
+    assert 'data-id="7"' in html and 'href="/darpan/wallboards/7"' in html
     assert "untrusted-route-value" not in html and "A &amp; B" in html

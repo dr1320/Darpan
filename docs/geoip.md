@@ -1,6 +1,6 @@
 # GeoIP: policy vs. enforcement
 
-- **Policy** is what the firewall's GeoIP aliases and the rules referencing them say. netmon reads it live
+- **Policy** is what the firewall's GeoIP aliases and the rules referencing them say. darpan reads it live
   (read-only API, cached 5 minutes): alias as source = inbound blocked, as destination = outbound blocked; a
   disabled rule means the countries are **not** blocked. If the firewall is unreachable the last good read, then
   `geoip_policy` in config.yaml, is shown and labelled as such.

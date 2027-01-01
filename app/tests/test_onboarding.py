@@ -10,13 +10,13 @@ from fastapi.testclient import TestClient
 
 from test_flowdiag import v9
 
-from netmon import auth, web
-from netmon import block as blk
-from netmon import onboarding as O
-from netmon import onboarding_views as OV
-from netmon.core import rebuild_sites
-from netmon.flowdiag import Tracker
-from netmon.health import Health
+from darpan import auth, web
+from darpan import block as blk
+from darpan import onboarding as O
+from darpan import onboarding_views as OV
+from darpan.core import rebuild_sites
+from darpan.flowdiag import Tracker
+from darpan.health import Health
 
 PW = "onboarding password 12"
 for _u, _role, _sites in (("ob-admin", "admin", None), ("ob-analyst", "analyst", None), ("ob-viewer", "viewer", None),
@@ -61,7 +61,7 @@ def two_firewalls(monkeypatch):
 
 def client(user):
     c = TestClient(web.app, base_url="https://testserver")
-    r = c.post("/login", data={"username": user, "password": PW, "next": "/netmon/security"}, follow_redirects=False)
+    r = c.post("/login", data={"username": user, "password": PW, "next": "/darpan/security"}, follow_redirects=False)
     assert r.status_code == 303, r.text
     return c
 
@@ -162,7 +162,7 @@ def test_validation_without_shared_nat_is_refused(conn):
 # ---------------------------------------------------------------------------------------------------------- pages
 def test_page_explains_each_missing_source_for_the_vendor():
     v = client("ob-viewer")
-    r = v.get("/netmon/onboarding?site=site-a")
+    r = v.get("/darpan/onboarding?site=site-a")
     assert r.status_code == 200
     t = r.text
     for k in ("WAN flows", "LAN return flows", "Firewall logs", "Usable NAT evidence"):
@@ -170,25 +170,25 @@ def test_page_explains_each_missing_source_for_the_vendor():
     assert t.count("Cannot answer:") == 4 and "Reporting → NetFlow" in t and "Not ready" in t
     assert "Start validation" not in t and "Analysts and admins can start a validation" in t
     assert "Export loss" in t and "not measured" in t                  # unmeasured loss is stated, not assumed
-    b = v.get("/netmon/onboarding?site=site-b").text
+    b = v.get("/darpan/onboarding?site=site-b").text
     assert "netflow-sampler both" in b and "config log syslogd" in b      # FortiGate guidance for the FortiGate firewall
 
 
 def test_validation_flow_roles_and_csrf():
     an, vw = client("ob-analyst"), client("ob-viewer")
     data = {"site": "site-a", "host_a": "10.40.0.21", "host_b": "10.40.0.22", "dest": "45.83.64.80", "port": "443", "confirm": "1"}
-    assert vw.post("/netmon/onboarding/validate", data={**data, "csrf": tok(vw)}).status_code == 403
-    assert an.post("/netmon/onboarding/validate", data={**data, "csrf": "x"}).status_code == 403
-    r = an.post("/netmon/onboarding/validate", data={**data, "csrf": tok(an)}, follow_redirects=False)
+    assert vw.post("/darpan/onboarding/validate", data={**data, "csrf": tok(vw)}).status_code == 403
+    assert an.post("/darpan/onboarding/validate", data={**data, "csrf": "x"}).status_code == 403
+    r = an.post("/darpan/onboarding/validate", data={**data, "csrf": tok(an)}, follow_redirects=False)
     assert r.status_code == 303 and "Validation%20started" in r.headers["location"]
-    page = an.get("/netmon/onboarding?site=site-a").text
+    page = an.get("/darpan/onboarding?site=site-a").text
     assert "Evaluate now" in page and "curl" in page and "ambiguous" in page
-    r = an.post("/netmon/onboarding/validate/evaluate", data={"site": "site-a", "csrf": tok(an)}, follow_redirects=False)
+    r = an.post("/darpan/onboarding/validate/evaluate", data={"site": "site-a", "csrf": tok(an)}, follow_redirects=False)
     assert r.status_code == 303 and "evaluated" in r.headers["location"]
     v = O.get_validation(web.conn, "site-a")
     assert v["result"]["verdict"] == "incomplete"                        # nothing arrived: never a pass
     assert {c["state"] for c in v["result"]["checks"][:2]} == {"not_observed"}
-    r = an.post("/netmon/onboarding/validate/cancel", data={"site": "site-a", "csrf": tok(an)}, follow_redirects=False)
+    r = an.post("/darpan/onboarding/validate/cancel", data={"site": "site-a", "csrf": tok(an)}, follow_redirects=False)
     assert r.status_code == 303 and O.get_validation(web.conn, "site-a") is None
     audit = [x["action"] for x in web.conn.execute("SELECT action FROM audit WHERE user='ob-analyst' ORDER BY id DESC LIMIT 3")]
     assert audit == ["nat_validation_end", "nat_validation_evaluate", "nat_validation_start"]
@@ -196,23 +196,23 @@ def test_validation_flow_roles_and_csrf():
 
 def test_restricted_user_cannot_see_or_act_on_other_firewalls():
     ra = client("ob-ra")
-    assert ra.get("/netmon/onboarding?site=site-b").status_code == 404
-    assert ra.get("/netmon/api/onboarding?site=site-b").status_code == 404
+    assert ra.get("/darpan/onboarding?site=site-b").status_code == 404
+    assert ra.get("/darpan/api/onboarding?site=site-b").status_code == 404
     data = {"site": "site-b", "host_a": "10.60.0.21", "host_b": "10.60.0.22", "dest": "45.83.64.80", "port": "443", "confirm": "1",
             "csrf": tok(ra)}
-    assert ra.post("/netmon/onboarding/validate", data=data).status_code == 404
-    assert ra.post("/netmon/onboarding/validate/evaluate", data={"site": "site-b", "csrf": tok(ra)}).status_code == 404
-    t = ra.get("/netmon/onboarding").text
+    assert ra.post("/darpan/onboarding/validate", data=data).status_code == 404
+    assert ra.post("/darpan/onboarding/validate/evaluate", data={"site": "site-b", "csrf": tok(ra)}).status_code == 404
+    t = ra.get("/darpan/onboarding").text
     assert "Branch B" not in t and "198.51.100.99" not in t                # other firewall's name and NAT address hidden
-    cov = ra.get("/netmon/coverage").text
+    cov = ra.get("/darpan/coverage").text
     assert "Onboarding test per firewall" in cov and "Branch B" not in cov
-    j = ra.get("/netmon/api/onboarding?site=site-a").json()
+    j = ra.get("/darpan/api/onboarding?site=site-a").json()
     assert j["site"] == "site-a" and j["sources"]["wan_flows"]["state"] == "missing"
 
 
 def test_coverage_lists_every_visible_firewall_for_admins():
-    t = client("ob-admin").get("/netmon/coverage").text
-    assert "Onboarding test per firewall" in t and "Branch B" in t and "/netmon/onboarding?site=site-b" in t
+    t = client("ob-admin").get("/darpan/coverage").text
+    assert "Onboarding test per firewall" in t and "Branch B" in t and "/darpan/onboarding?site=site-b" in t
 
 
 def test_page_says_so_when_clickhouse_is_down(monkeypatch):
@@ -222,5 +222,5 @@ def test_page_says_so_when_clickhouse_is_down(monkeypatch):
     monkeypatch.setattr(web.dash, "ch", Down())
     monkeypatch.setattr(OV, "ch", Down())
     web.dash._cache.clear()
-    t = client("ob-viewer").get("/netmon/onboarding?site=site-a").text
+    t = client("ob-viewer").get("/darpan/onboarding?site=site-a").text
     assert "could not query the flow database" in t and "Cannot answer:" not in t

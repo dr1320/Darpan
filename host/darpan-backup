@@ -1,0 +1,12 @@
+#!/bin/sh
+# Encrypted backup of darpan config + app state. Flow data (ClickHouse) is not included.
+set -eu
+KEYS=""; if [ -d /opt/darpan/keys ]; then KEYS=keys; fi   # the master key for secrets at rest: without it a restore cannot decrypt credentials
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+docker exec app-darpan-app-1 python -c "import sqlite3;s=sqlite3.connect('/data/darpan.db');d=sqlite3.connect('/data/backup-snapshot.db');s.backup(d);d.close()"
+mv /opt/darpan/data/backup-snapshot.db "$T/darpan.db"
+tar -C /opt/darpan -cf "$T/files.tar" --exclude='akvorado/docker/*.dist' README.md docs app caddy/Caddyfile caddy/docker-compose.yml akvorado/.env akvorado/config akvorado/docker/docker-compose-local.yml secrets \
+  data/secrets ${KEYS:+"$KEYS"}   # UI-entered credential files (sealed) and, when present, the master key
+tar -C "$T" -czf - darpan.db files.tar | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass file:/root/darpan-backup.key \
+  -out "/var/backups/darpan/darpan-$(date -u +%Y%m%dT%H%M%SZ).tar.gz.enc"
+find /var/backups/darpan -name 'darpan-*.enc' -mtime +30 -delete

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from netmon import dtest as T
+from darpan import dtest as T
 
 
 class EchoCH:
@@ -26,9 +26,9 @@ def test_isolation_rewrites_and_refuses(cfg):
     assert "toIPv6('::ffff:10.40.0.8')" in q and "'x\\'), (1); DROP TABLE alerts; --'" in q         # quoted and escaped, one literal
     q = s.rewrite("select count() from flows_1h0m0s where 1")                       # lowercase and aggregated tables too
     assert "from __syn_flows" in q and "flows_1h0m0s" not in q
-    q = s.rewrite("SELECT max(m) FROM (SELECT max(received) AS m FROM netmon.fw_events UNION ALL SELECT max(received) FROM netmon.ids_events)")
-    assert "__syn_fw_events AS (SELECT * FROM values(" in q and "WHERE 0)" in q and "netmon.fw_events" not in q
-    for bad in ("SELECT * FROM system.tables", "SELECT * FROM netmon.zeek_conn", "SELECT * FROM url('http://x', CSV, 'a String')",
+    q = s.rewrite("SELECT max(m) FROM (SELECT max(received) AS m FROM darpan.fw_events UNION ALL SELECT max(received) FROM darpan.ids_events)")
+    assert "__syn_fw_events AS (SELECT * FROM values(" in q and "WHERE 0)" in q and "darpan.fw_events" not in q
+    for bad in ("SELECT * FROM system.tables", "SELECT * FROM darpan.zeek_conn", "SELECT * FROM url('http://x', CSV, 'a String')",
                 "SELECT * FROM default.flows", "SELECT a FROM e JOIN other_table USING (a)"):
         with pytest.raises(T.Isolated):
             s.rewrite(bad)
@@ -49,7 +49,7 @@ def test_real_rule_sql_passes_the_isolation_check(cfg, conn):
         T.evaluate(det, sc["rules"], time.time(), days=7)                              # EchoCH returns no rows: no findings
         assert sch.sql and all("__syn_" in q for q in sch.sql if " FROM " in q.upper())
         for q in sch.sql:
-            assert "FROM flows" not in q and "netmon." not in q
+            assert "FROM flows" not in q and "darpan." not in q
 
 
 def test_sandbox_never_records(cfg, conn):
@@ -134,7 +134,7 @@ def test_why_not_thresholds(cfg):
 
 
 def test_proposed_settings_are_relative_to_config_yaml(cfg, conn):
-    from netmon.core import apply_overrides, put_setting
+    from darpan.core import apply_overrides, put_setting
     put_setting(conn, "override:rules", {"fanout": {"min_peers": 500}}, "t")
     apply_overrides(cfg, conn)
     assert cfg["rules"]["fanout"]["min_peers"] == 500
@@ -146,7 +146,7 @@ def test_proposed_settings_are_relative_to_config_yaml(cfg, conn):
 
 
 def test_replay_limits_cancel_and_no_writes(cfg, conn, tmp_path, monkeypatch):
-    from netmon.core import db_connect
+    from darpan.core import db_connect
     path = str(tmp_path / "r.db")
     db_connect(path)
     calls = []
@@ -180,7 +180,7 @@ def test_replay_limits_cancel_and_no_writes(cfg, conn, tmp_path, monkeypatch):
 def test_pages_roles(monkeypatch):
     from test_incidents import ANALYSTPW
     from test_web import ADMINPW, VIEWPW, client, sid, web
-    from netmon import dtest_views
+    from darpan import dtest_views
     monkeypatch.setattr(dtest_views, "ch", EchoCH())
     _stub(monkeypatch, [_finding("10.40.0.8")])
     v, an, ad = client("viewer1", VIEWPW), client("analyst1", ANALYSTPW), client("admin", ADMINPW)
@@ -199,8 +199,8 @@ def test_pages_roles(monkeypatch):
         if rc.get("enabled"):
             form[f"{name}.enabled"] = "1"
     before = web.conn.execute("SELECT v FROM settings WHERE k='override:rules'").fetchone()
-    assert an.post("/netmon/settings/rules", data=dict(form, csrf=at)).status_code == 403
-    r = ad.post("/netmon/settings/rules", data=dict(form, csrf=tok))
+    assert an.post("/darpan/settings/rules", data=dict(form, csrf=at)).status_code == 403
+    r = ad.post("/darpan/settings/rules", data=dict(form, csrf=tok))
     assert r.status_code == 200 and "Preview rule changes" in r.text and "min peers" in r.text and "Replay on retained data" in r.text
     assert "Save these rules" in r.text
     assert web.conn.execute("SELECT v FROM settings WHERE k='override:rules'").fetchone() == before

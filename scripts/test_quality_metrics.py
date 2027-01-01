@@ -62,7 +62,7 @@ class Ratchet(unittest.TestCase):
 
     def test_new_complex_function_fails(self):
         m = copy.deepcopy(self.m)
-        m["functions"]["app/netmon/x.py::new"] = {"complexity": qm.COMPLEXITY_LIMIT + 1, "length": 10}
+        m["functions"]["app/darpan/x.py::new"] = {"complexity": qm.COMPLEXITY_LIMIT + 1, "length": 10}
         fails, _ = qm.check(m, self.base)
         self.assertTrue(any("x.py::new" in f for f in fails))
 
@@ -82,7 +82,7 @@ class Ratchet(unittest.TestCase):
 
     def test_new_oversized_module_fails_and_growth_warns(self):
         m = copy.deepcopy(self.m)
-        m["modules"]["app/netmon/huge.py"] = qm.MODULE_LIMIT + 1
+        m["modules"]["app/darpan/huge.py"] = qm.MODULE_LIMIT + 1
         big = next(iter(self.base["modules"]))
         m["modules"][big] = self.base["modules"][big] + 5
         fails, warns = qm.check(m, self.base)
@@ -131,10 +131,10 @@ class MypyRatchet(unittest.TestCase):
     def test_new_error_fails_and_line_moves_do_not(self):
         with tempfile.TemporaryDirectory() as d:
             base, out = Path(d, "base.txt"), Path(d, "out.txt")
-            base.write_text('netmon/a.py: Name "x" is not defined  [name-defined]\n', encoding="utf-8")
-            out.write_text('netmon/a.py:99: error: Name "x" is not defined  [name-defined]\nFound 1 error\n', encoding="utf-8")
+            base.write_text('darpan/a.py: Name "x" is not defined  [name-defined]\n', encoding="utf-8")
+            out.write_text('darpan/a.py:99: error: Name "x" is not defined  [name-defined]\nFound 1 error\n', encoding="utf-8")
             self.assertEqual(mr.main([str(out), "--baseline", str(base)]), 0)
-            out.write_text(out.read_text() + 'netmon/b.py:3: error: Incompatible types  [assignment]\n', encoding="utf-8")
+            out.write_text(out.read_text() + 'darpan/b.py:3: error: Incompatible types  [assignment]\n', encoding="utf-8")
             self.assertEqual(mr.main([str(out), "--baseline", str(base)]), 1)
 
     def test_incomplete_output_is_not_run(self):

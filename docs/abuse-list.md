@@ -66,7 +66,7 @@ The Abuse list page has this guide with your URLs and the certificate to import:
 
 1. **Trust the monitor's certificate.** With Darpan's own certificate authority (the default), copy its public
    certificate to the data folder once so the page can show it and its fingerprint:
-   `sudo install -m 644 -o 10001 /opt/netmon/caddy/data/caddy/pki/authorities/local/root.crt /opt/netmon/data/feed-ca.crt`
+   `sudo install -m 644 -o 10001 /opt/darpan/caddy/data/caddy/pki/authorities/local/root.crt /opt/darpan/data/feed-ca.crt`
    (`feed_ca_file` in config.yaml changes the path; a file containing a private key is never shown). In OPNsense:
    System → Trust → Authorities → **+** → *Import an existing Certificate Authority*. Skip this with a publicly
    trusted certificate.

@@ -1,9 +1,9 @@
 """NAT attribution under onboarding failure modes, against a REAL ClickHouse (the attribution is SQL).
 
-Runs only when NETMON_TEST_CH_URL points at a throwaway ClickHouse (CI starts one; locally:
+Runs only when DARPAN_TEST_CH_URL points at a throwaway ClickHouse (CI starts one; locally:
   docker run -d --name nat-ch -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:26.3
-  NETMON_TEST_CH_URL=http://nat-ch:8123/ pytest tests/test_nat_scenarios.py   (same docker network)
-It creates its own database `natsc` and a `netmon.fw_events` table, and refuses to run against anything that looks
+  DARPAN_TEST_CH_URL=http://nat-ch:8123/ pytest tests/test_nat_scenarios.py   (same docker network)
+It creates its own database `natsc` and a `darpan.fw_events` table, and refuses to run against anything that looks
 like a real install. Synthetic documentation/private addresses only.
 
 Scenarios: WAN-only capture, several hosts behind one shared NAT, asymmetric routing, unanswered connections, clock
@@ -19,13 +19,13 @@ import time
 import httpx
 import pytest
 
-from netmon import access
-from netmon import onboarding as O
-from netmon.core import ClickHouse, rebuild_sites
-from netmon.dash import Dash
+from darpan import access
+from darpan import onboarding as O
+from darpan.core import ClickHouse, rebuild_sites
+from darpan.dash import Dash
 
-URL = os.environ.get("NETMON_TEST_CH_URL", "")
-pytestmark = pytest.mark.skipif(not URL, reason="needs NETMON_TEST_CH_URL (throwaway ClickHouse)")
+URL = os.environ.get("DARPAN_TEST_CH_URL", "")
+pytestmark = pytest.mark.skipif(not URL, reason="needs DARPAN_TEST_CH_URL (throwaway ClickHouse)")
 
 NAT_A, NAT_C = "203.0.113.179", "198.51.100.10"
 A, B, C1 = "10.40.0.21", "10.40.0.22", "10.70.0.5"
@@ -46,19 +46,19 @@ def raw(sql, body=None, db=None):
 
 @pytest.fixture(scope="module", autouse=True)
 def database():
-    have = raw("SELECT count() FROM system.tables WHERE database = 'netmon' AND total_rows > 10000").strip()
+    have = raw("SELECT count() FROM system.tables WHERE database = 'darpan' AND total_rows > 10000").strip()
     if have != "0":
-        pytest.skip("NETMON_TEST_CH_URL looks like a real install (netmon tables with data): refusing")
+        pytest.skip("DARPAN_TEST_CH_URL looks like a real install (darpan tables with data): refusing")
     raw("DROP DATABASE IF EXISTS natsc")
     raw("CREATE DATABASE natsc")
     raw(DDL)
-    raw("CREATE DATABASE IF NOT EXISTS netmon")
-    raw("DROP TABLE IF EXISTS netmon.fw_events")
-    raw("CREATE TABLE netmon.fw_events (received DateTime, ts DateTime, site LowCardinality(String), action LowCardinality(String)) "
+    raw("CREATE DATABASE IF NOT EXISTS darpan")
+    raw("DROP TABLE IF EXISTS darpan.fw_events")
+    raw("CREATE TABLE darpan.fw_events (received DateTime, ts DateTime, site LowCardinality(String), action LowCardinality(String)) "
         "ENGINE = MergeTree ORDER BY received")
     yield
     raw("DROP DATABASE IF EXISTS natsc")
-    raw("DROP TABLE IF EXISTS netmon.fw_events")
+    raw("DROP TABLE IF EXISTS darpan.fw_events")
 
 
 @pytest.fixture
@@ -79,7 +79,7 @@ def sites(cfg):
 @pytest.fixture
 def T0():
     raw("TRUNCATE TABLE natsc.flows")
-    raw("TRUNCATE TABLE netmon.fw_events")
+    raw("TRUNCATE TABLE darpan.fw_events")
     return int(time.time()) // 300 * 300 - 1800        # a 5-minute boundary half an hour ago
 
 
@@ -282,7 +282,7 @@ def test_onboarding_sources_against_real_tables(sites, T0, conn):
     now = int(time.time())
     insert([up(now - 120, 40001, 100_000), reply(now - 118, A, 51001), row(now - 100, "fw-a", R, A, 443, 51001, 900, "ix0", "bridge0"),
             row(now - 120, "fw-c", NAT_C, R, 40001, 443, 2000, "igb0", ""), row(now - 118, "fw-c", R, NAT_C, 443, 40001, 900, "igb0", "")])
-    raw("INSERT INTO netmon.fw_events FORMAT JSONEachRow", json.dumps({"received": now - 30, "ts": now - 30, "site": "site-a", "action": "block"}).encode())
+    raw("INSERT INTO darpan.fw_events FORMAT JSONEachRow", json.dumps({"received": now - 30, "ts": now - 30, "site": "site-a", "action": "block"}).encode())
     d = dash_of(sites)
     ra = O.evaluate(sites, d.ch, d, conn, sites.site("site-a"), monitor="10.40.0.161")
     assert {k: v["state"] for k, v in ra["sources"].items()} == {"wan_flows": "fresh", "lan_return": "fresh", "fw_logs": "fresh", "nat": "fresh"}

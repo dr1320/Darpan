@@ -48,12 +48,12 @@ What is measured where:
 | Figure | Source |
 |---|---|
 | flow records/s | `count()` of stored flows per minute, by time received |
-| events/s, per table | stored rows per minute in each `netmon.*_events` table |
+| events/s, per table | stored rows per minute in each `darpan.*_events` table |
 | host CPU, memory, disk busy, I/O latency, steal, iowait | ClickHouse `system.asynchronous_metric_log` (host-wide `/proc` metrics, sampled every second) |
 | filesystem use and growth | the same log's filesystem metrics; growth is a Theil–Sen slope over hourly medians |
 | per-table size, rows/day, bytes/row, TTL | `system.parts`, `system.tables`; rows in the last 24 h |
 | ClickHouse memory | `MemoryResident` |
-| Kafka volume, disks | `host/netmon-hostinfo` (a root timer writes `data/hostinfo.json` every 5 minutes) |
+| Kafka volume, disks | `host/darpan-hostinfo` (a root timer writes `data/hostinfo.json` every 5 minutes) |
 | WAN throughput | SNMP IF-MIB 64-bit counters, and separately the flow-estimated rate; both are shown, labelled |
 | flow export wire size | Akvorado inlet counters, bytes per record from counter deltas |
 
@@ -160,13 +160,13 @@ All endpoints need a signed-in session; changes need the CSRF token and are writ
 
 | Endpoint | Role | |
 |---|---|---|
-| `GET /netmon/api/capacity/overview?window=7d` (or `start`/`end`) | viewer | everything the planner shows |
-| `POST /netmon/api/capacity/calc` | viewer | recalculate (modes `existing`, `new`, `advanced`); does not store anything |
-| `POST /netmon/api/capacity/plan` | analyst | save a plan |
-| `POST /netmon/settings/capacity/server` | admin | manual hardware corrections |
-| `GET /netmon/api/capacity/series?range=24h` | viewer | time series for Resources & capacity |
-| `GET /netmon/api/capacity/device/{id}` | viewer | per-device hardware, workload, export bandwidth, profiles |
-| `POST /netmon/settings/devices/{id}/hardware/discover`, `…/manual` | admin | run SNMP discovery, save manual values |
+| `GET /darpan/api/capacity/overview?window=7d` (or `start`/`end`) | viewer | everything the planner shows |
+| `POST /darpan/api/capacity/calc` | viewer | recalculate (modes `existing`, `new`, `advanced`); does not store anything |
+| `POST /darpan/api/capacity/plan` | analyst | save a plan |
+| `POST /darpan/settings/capacity/server` | admin | manual hardware corrections |
+| `GET /darpan/api/capacity/series?range=24h` | viewer | time series for Resources & capacity |
+| `GET /darpan/api/capacity/device/{id}` | viewer | per-device hardware, workload, export bandwidth, profiles |
+| `POST /darpan/settings/devices/{id}/hardware/discover`, `…/manual` | admin | run SNMP discovery, save manual values |
 
 ## Limits
 

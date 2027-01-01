@@ -1,7 +1,7 @@
 # Device compatibility
 
 Darpan monitors any device that sends standard telemetry, and parses vendor-specific logs where a parser exists.
-This page is generated from the device profiles in [`app/netmon/vendors.py`](../app/netmon/vendors.py);
+This page is generated from the device profiles in [`app/darpan/vendors.py`](../app/darpan/vendors.py);
 `tests/test_vendors.py` fails if the table below and the code disagree.
 
 ## Status
@@ -69,7 +69,7 @@ sFlow v5 on 6343. Only registered device addresses are let through the host fire
 | NAT attribution on routed and WAN-only (capture) exporters: shared NAT, asymmetric routing, unanswered connections, clock skew, duplicate exports, export loss (real ClickHouse, synthetic rows) | `tests/test_nat_scenarios.py` |
 | Onboarding test: per-vendor guidance for missing sources, caps, export-check recording, guided validation, roles and per-firewall restrictions | `tests/test_onboarding.py` |
 
-The flow decoders in `netmon.flowdiag` are diagnostics: Akvorado remains the collector. Akvorado's own NetFlow/IPFIX/sFlow
+The flow decoders in `darpan.flowdiag` are diagnostics: Akvorado remains the collector. Akvorado's own NetFlow/IPFIX/sFlow
 decoding is upstream code and is not re-tested here.
 
 Which of these paths have been checked on real hardware, which are covered by synthetic fixtures only, and the

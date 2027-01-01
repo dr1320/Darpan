@@ -4,8 +4,8 @@ import os
 
 import pytest
 
-from netmon import parsers, vendors
-from netmon.logingest import RateLimit, parse_line
+from darpan import parsers, vendors
+from darpan.logingest import RateLimit, parse_line
 
 M4 = lambda a: "::ffff:" + a  # noqa: E731
 FGT = {"id": "fgt1", "site": "s1", "name": "FortiGate", "vendor": "fortigate", "wan_if": "wan1"}
@@ -251,7 +251,7 @@ def test_profiles_are_consistent_and_parsers_exist():
 
 
 def test_enforcement_only_where_an_adapter_exists():
-    from netmon import block
+    from darpan import block
     assert block.enforcer({"vendor": "opnsense"}).__class__.__name__ == "OPNsense"
     assert block.enforcer({"vendor": "pfsense"}).__class__.__name__ == "PfSense"
     f = block.enforcer({"vendor": "fortigate", "block": {"base_url": "https://192.0.2.10", "key_file": "/nonexistent"}})
@@ -268,9 +268,9 @@ def test_vendor_matrix_doc_matches_profiles():
 
 
 def test_schema_migrations_are_additive():
-    from netmon import schema
+    from darpan import schema
     # additive only: new columns, or the insert deduplication window (a table setting; no data changes)
-    assert all(s.startswith("ALTER TABLE netmon.") and ("ADD COLUMN IF NOT EXISTS" in s
+    assert all(s.startswith("ALTER TABLE darpan.") and ("ADD COLUMN IF NOT EXISTS" in s
                or s.endswith(f"MODIFY SETTING non_replicated_deduplication_window = {schema.DEDUP_WINDOW}"))
                for s in schema.MIGRATIONS)
     assert all("IF NOT EXISTS" in s for s in schema.statements() if not s.startswith("ALTER TABLE"))
@@ -292,7 +292,7 @@ class EventCH:
 
 
 def test_event_rules_name_device_and_cite_evidence(cfg, conn):
-    from netmon.detect import Detector
+    from darpan.detect import Detector
     cfg.raw["devices"] = [{"id": "fgt1", "site": "site-a", "name": "Branch FortiGate", "vendor": "fortigate",
                            "syslog_source": "192.0.2.10"}]
     ch = EventCH({"category = 'vpn'": [{"device": "fgt1", "object": "branch-a", "events": 2, "by_user": "", "state": "down",
@@ -318,11 +318,11 @@ def test_event_rules_name_device_and_cite_evidence(cfg, conn):
 
 
 def test_event_rules_tolerate_unmigrated_schema(cfg, conn):
-    from netmon.detect import Detector
+    from darpan.detect import Detector
 
     class Old:
         def query(self, sql, params):
-            raise RuntimeError("ClickHouse 404: Code: 60. DB::Exception: Table netmon.events does not exist. (UNKNOWN_TABLE)")
+            raise RuntimeError("ClickHouse 404: Code: 60. DB::Exception: Table darpan.events does not exist. (UNKNOWN_TABLE)")
     d = Detector(cfg, Old(), conn)
     d.site = cfg.sites[0]
     assert d.rule_events(1793448100) == []

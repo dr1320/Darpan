@@ -10,7 +10,7 @@ guided validation described below. Coverage summarises the test for every firewa
 
 ## Return-path method
 When a remote end answers, its reply crosses WAN → LAN towards the real host and is exported with the host's own
-address. netmon matches each egress group (exporter, remote address, remote port, protocol) with the internal hosts
+address. darpan matches each egress group (exporter, remote address, remote port, protocol) with the internal hosts
 that received replies from that same remote address and port **on the same exporter**:
 
 | Tier | Meaning |
@@ -51,7 +51,7 @@ destinations replied to, with counts. Destinations that never replied (true prob
 
 ## Limits
 - **7-day views are recomputed hourly.** Attribution over 7 days matches roughly half a billion flow records, so its
-  window ends on the last full hour and is computed once per hour (`NAT_ATTR_STEP` in `netmon/dash.py`); shorter
+  window ends on the last full hour and is computed once per hour (`NAT_ATTR_STEP` in `darpan/dash.py`); shorter
   windows (15 min to 24 h) are unchanged. Shared-NAT upload per host on 7-day Servers / Overview views can therefore
   lag the rest of the row by up to an hour, and those views say "as of HH:MM". Detection, findings, the abuse list,
   feeds, onboarding, guided validation and the Coverage page do not use the 7-day attribution.
@@ -62,7 +62,7 @@ destinations replied to, with counts. Destinations that never replied (true prob
 
 ## Guided validation on your network
 On **Settings → Onboarding test**, an analyst or admin enters two internal hosts they operate and a public destination
-they are authorised to send test uploads to (for example a server they run). netmon never sends traffic itself. The
+they are authorised to send test uploads to (for example a server they run). darpan never sends traffic itself. The
 page shows four commands to run on the hosts:
 
 1. host A uploads 1.5 MB;

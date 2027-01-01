@@ -91,7 +91,7 @@ feature `not_ready` when a known defect makes it unsafe to rely on.
   [vendor compatibility matrix](vendor-compatibility.md), so the task is not counted a second time.
 - **Vendor support** is tracked per device in the [vendor compatibility matrix](vendor-compatibility.md), with
   implementation, parser tests, lab validation and real-device validation as separate columns. A vendor counts as
-  verified only when `app/netmon/vendors.py` and the matrix agree.
+  verified only when `app/darpan/vendors.py` and the matrix agree.
 
 ## Rules that keep the numbers honest
 

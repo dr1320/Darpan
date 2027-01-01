@@ -56,7 +56,7 @@ Before pointing a new exporter at the collector, or when its numbers look wrong:
 
 ```sh
 # temporarily publish 2056/udp on the app container, or run it on a host the exporter can reach
-docker exec app-netmon-app-1 python -m netmon.flowdiag --listen 0.0.0.0:2056 --seconds 60
+docker exec app-darpan-app-1 python -m darpan.flowdiag --listen 0.0.0.0:2056 --seconds 60
 ```
 
 It decodes NetFlow v5/v9, IPFIX and sFlow v5 headers and reports per exporter and observation domain: templates,

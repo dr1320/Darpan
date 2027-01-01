@@ -1,8 +1,8 @@
 """Source health alerting, DNS/auth/Zeek parsing (synthetic fixtures only)."""
 import time
 
-from netmon import dnsctx, health, logingest, zeek
-from netmon.health import Health, check
+from darpan import dnsctx, health, logingest, zeek
+from darpan.health import Health, check
 
 
 class FakeCfg:

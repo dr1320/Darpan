@@ -1,4 +1,4 @@
-"""Synthetic data for the m0nitor demo. Nothing here comes from a real network.
+"""Synthetic data for the Darpan demo. Nothing here comes from a real network.
 
 Addresses: LAN 10.40.0.0/24, own public 203.0.113.176/28, "the Internet" = the rest of the RFC 5737 documentation
 ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) split into /28s, each given a country and a documentation ASN
@@ -120,7 +120,7 @@ PORTS = {"tcp": {21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "domain", 8
 
 def schema():
     sys.path.insert(0, "/app")
-    from netmon import schema as nschema
+    from darpan import schema as nschema
     ch(FLOWS)
     for name, fn in VIEWS.items():
         ch(f"CREATE VIEW IF NOT EXISTS default.{name} AS SELECT * REPLACE ({fn}(TimeReceived) AS TimeReceived) FROM default.flows")
@@ -329,7 +329,7 @@ def sys_events(t0, rng):
 
 
 # ---------------------------------------------------------------- additional devices (multi-vendor)
-# Synthetic log lines in each vendor's documented format, run through the app's real parsers (netmon.logingest):
+# Synthetic log lines in each vendor's documented format, run through the app's real parsers (darpan.logingest):
 # what the demo shows for these devices is exactly what the parsers make of such lines.
 DEVICES = [
     {"id": "fgt-branch", "site": SITE, "name": "Branch FortiGate", "vendor": "fortigate", "model": "FortiGate 60F",
@@ -400,7 +400,7 @@ def vendor_lines(t, rng):
 
 def vendor_rows(t0, t1, rng):
     sys.path.insert(0, "/app")
-    from netmon.logingest import parse_line
+    from darpan.logingest import parse_line
     tables = {}
     t = t0 - t0 % 60
     while t < t1:
@@ -412,7 +412,7 @@ def vendor_rows(t0, t1, rng):
                 tables.setdefault(tb, []).append(r)
         t += 60
     for tb, rows in tables.items():
-        insert(f"netmon.{tb}", rows)
+        insert(f"darpan.{tb}", rows)
 
 
 def switch_flows(t0, t1, rng):
@@ -443,11 +443,11 @@ def generate(t0, t1, rng, live_from):
         auths += auth_minute(t, rng)
         t += 60
     insert("default.flows", flows)
-    insert("netmon.fw_events", fws)
-    insert("netmon.ids_events", idss)
-    insert("netmon.dns_events", dnss)
-    insert("netmon.auth_events", [a for a in auths if "app" in a and a.get("event")])
-    insert("netmon.fw_events", [a for a in auths if "rid" in a])
+    insert("darpan.fw_events", fws)
+    insert("darpan.ids_events", idss)
+    insert("darpan.dns_events", dnss)
+    insert("darpan.auth_events", [a for a in auths if "app" in a and a.get("event")])
+    insert("darpan.fw_events", [a for a in auths if "rid" in a])
     vendor_rows(t0, t1, rng)
     switch_flows(t0, t1, rng)
     return len(flows)
@@ -486,8 +486,8 @@ def write_files():
 def seed_db():
     """1:1 NAT and DNS settings the firewall would normally provide (read by the app at start)."""
     sys.path.insert(0, "/app")
-    from netmon.core import db_connect, put_setting
-    conn = db_connect(os.environ.get("NETMON_DB", "/data/netmon.db"))
+    from darpan.core import db_connect, put_setting
+    conn = db_connect(os.environ.get("DARPAN_DB", "/data/darpan.db"))
     put_setting(conn, "nat11:db", {SITE: [{"external": CRM_PUB, "internal": CRM, "description": "crm-1"},
                                           {"external": BACKUP_PUB, "internal": BACKUP, "description": "backup-1"}]}, "demo-seed")
     put_setting(conn, "dns", {"enabled": True, "retention_days": 7}, "demo-seed")
@@ -510,12 +510,12 @@ def main():
             now = time.time()
             rng = random.Random(42)
             n = generate(now - DAYS * 86400, now - 60, rng, now - 8 * 3600)
-            insert("netmon.sys_events", sys_events(now - DAYS * 86400, rng))
+            insert("darpan.sys_events", sys_events(now - DAYS * 86400, rng))
             print(f"seeded {n:,} flow records over {DAYS} days", flush=True)
         else:
             print("demo data already present; not re-seeding", flush=True)
         if os.geteuid() == 0:                       # fresh named volumes are root-owned; the app runs as uid 10001
-            for d in (DATA, SECRETS, os.path.dirname(os.environ.get("NETMON_DB", "/data/netmon.db"))):
+            for d in (DATA, SECRETS, os.path.dirname(os.environ.get("DARPAN_DB", "/data/darpan.db"))):
                 for root, dirs, files in os.walk(d):
                     for x in [root] + [os.path.join(root, f) for f in files]:
                         os.chown(x, 10001, 10001, follow_symlinks=False)

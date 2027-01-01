@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""m0nitor benchmark harness. Explicitly initiated only; never runs on its own. Standard library + the docker CLI.
+"""Darpan benchmark harness. Explicitly initiated only; never runs on its own. Standard library + the docker CLI.
 
   bench.py component [--cpus 4] [--memory 4g] [--rate 500] [--hours 24] [--out DIR]
       Isolated: a throwaway ClickHouse container (same image as the stack, --network none, CPU/RAM capped, own volume,
-      removed afterwards) and the netmon image's syslog parser (--network none, 1 CPU). Synthetic data only.
+      removed afterwards) and the darpan image's syslog parser (--network none, 1 CPU). Synthetic data only.
       Measures: storage-layer insert rate, bytes per row, dashboard-style query latency, syslog lines parsed per second
       per core. It does NOT measure end-to-end flow capacity (no UDP decoding, Kafka or Akvorado outlet), so it never
       writes sustained_flows_per_s and the Capacity Planner keeps CPU capacity UNKNOWN on its account.
 
   bench.py pipeline --clickhouse-container NAME --i-confirm-isolated-stack [--inlet HOST:PORT]
                     [--kind netflow9] [--rates 500,1000,2000,4000] [--step-seconds 60] [--out DIR]
-      (bench/stack/docker-compose.yml is a ready isolated stack: --clickhouse-container m0nitor-bench-clickhouse-1)
+      (bench/stack/docker-compose.yml is a ready isolated stack: --clickhouse-container Darpan-bench-clickhouse-1)
       End to end against a NON-PRODUCTION install (synthetic records would mix with real data otherwise): sends paced
       synthetic flows (flowgen.py) at each rate and counts the rows that reach that stack's ClickHouse. sustained_flows_per_s
       is the highest rate with < 1 % loss and no growing backlog. Only this mode feeds the planner's BENCHMARKED figures.
 
-Results: one JSON file per run in --out (default /opt/netmon/data/benchmarks, read by Settings -> Capacity planner).
+Results: one JSON file per run in --out (default /opt/darpan/data/benchmarks, read by Settings -> Capacity planner).
 The file records hardware, versions, workload, duration, ingested vs dropped, throughput and query latency, and
 whether other workloads shared the host (results from a shared host are a lower bound).
 """
@@ -36,10 +36,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import flowgen  # noqa: E402
 
-DEFAULT_OUTPUT = "/opt/netmon/data/benchmarks"
+DEFAULT_OUTPUT = "/opt/darpan/data/benchmarks"
 CH_IMAGE = "clickhouse/clickhouse-server:26.3"
-NAME = "m0nitor-bench-ch"
-VOLUME = "m0nitor-bench-ch-data"
+NAME = "Darpan-bench-ch"
+VOLUME = "Darpan-bench-ch-data"
 PROD_HINTS = ("akvorado-clickhouse-1",)
 
 
@@ -85,7 +85,7 @@ def hardware():
         pass
     disk = None
     try:
-        with open("/opt/netmon/data/hostinfo.json") as f:
+        with open("/opt/darpan/data/hostinfo.json") as f:
             hi = json.load(f)
         disk = [{k: d.get(k) for k in ("name", "model", "rota", "size")} for d in hi.get("disks", [])]
     except (OSError, ValueError):
@@ -97,14 +97,14 @@ def hardware():
 def host_load():
     with open("/proc/loadavg") as f:
         la = [float(x) for x in f.read().split()[:3]]
-    others = [n for n in sh("docker", "ps", "--format", "{{.Names}}").split() if not n.startswith("m0nitor-bench")]
+    others = [n for n in sh("docker", "ps", "--format", "{{.Names}}").split() if not n.startswith("Darpan-bench")]
     return {"loadavg": la, "other_containers": len(others)}
 
 
 def app_image():
-    for p in (os.path.join(HERE, "..", "app", "docker-compose.yml"), "/opt/netmon/app/docker-compose.yml"):
+    for p in (os.path.join(HERE, "..", "app", "docker-compose.yml"), "/opt/darpan/app/docker-compose.yml"):
         try:
-            m = re.search(r"image:\s*(netmon-app:[\w.]+)", open(p).read())
+            m = re.search(r"image:\s*(darpan-app:[\w.]+)", open(p).read())
             if m:
                 return m.group(1)
         except OSError:
@@ -168,7 +168,7 @@ PARSER = r"""
 import json, sys, time, random
 sys.path.insert(0, '/bench')
 import flowgen
-from netmon.logingest import parse_line
+from darpan.logingest import parse_line
 rng = random.Random(3); now = time.time()
 lines = [f"{int(now)} 10.40.0.1 " + flowgen.filterlog_line(rng, now) for _ in range(20000)]
 ok = sum(1 for l in lines if parse_line(l, lambda ip: 'bench')[0] == 'fw_events')
@@ -238,7 +238,7 @@ def component(a):
                      image, "-c", PARSER, str(a.parse_seconds))
             parser = json.loads(out.strip().splitlines()[-1])
         else:
-            notes.append("netmon image not found: syslog parser not measured")
+            notes.append("darpan image not found: syslog parser not measured")
     finally:
         sh("docker", "rm", "-f", NAME, check=False)
         sh("docker", "volume", "rm", "-f", VOLUME, check=False)
@@ -248,7 +248,7 @@ def component(a):
         notes.append(f"{before['other_containers']} other containers were running on this host: treat the figures as a lower bound")
     res = {"scope": "component", "ts": time.time(), "duration_s": round(time.time() - started, 1),
            "hardware": {**hw, "bench_cpus": a.cpus, "bench_memory": a.memory},
-           "versions": {"clickhouse": ch_version, "clickhouse_image": CH_IMAGE, "netmon_image": image, "bench": "1"},
+           "versions": {"clickhouse": ch_version, "clickhouse_image": CH_IMAGE, "darpan_image": image, "bench": "1"},
            "workload": {"simulated_flows_per_s": a.rate, "simulated_hours": a.hours, "rows": total, "insert_batch_rows": batch,
                         "syslog": "OPNsense filterlog RFC 5424 (flowgen.filterlog_line)"},
            "environment": {"before": before, "after": after, "shared_host": shared},
@@ -404,7 +404,7 @@ def pipeline(a):
     proj = (round(bpr * best * 86400 * raw_days / 1e9, 1) if bpr and best and raw_days else None)
     res = {"scope": "pipeline", "ts": time.time(), "duration_s": round(time.time() - started, 1),
            "hardware": {**hw, "bench_cpus": hw["cpus"]},
-           "versions": {"clickhouse": ver, "images": images, "netmon_image": app_image(), "bench": "2"},
+           "versions": {"clickhouse": ver, "images": images, "darpan_image": app_image(), "bench": "2"},
            "workload": {"kind": a.kind, "step_seconds": a.step_seconds, "rates": a.rates, "settle_s": a.settle,
                         "marker_flows_per_s": 20, "records_per_packet": {"netflow5": 30, "netflow9": 28, "ipfix": 20}[a.kind]},
            "environment": {"before": before, "after": after, "shared_host": before["other_containers"] > 0,

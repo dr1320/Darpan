@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from netmon import core
+from darpan import core
 
 
 class LockedConn:
@@ -81,7 +81,7 @@ def test_supervise_restarts_a_loop_that_returns():
 
 
 def test_health_loop_survives_a_locked_database(monkeypatch):
-    from netmon import health
+    from darpan import health
     h = health.Health.__new__(health.Health)
     h.conn = LockedConn()
     runs = []
@@ -98,7 +98,7 @@ def test_health_loop_survives_a_locked_database(monkeypatch):
 
 
 def test_zeek_loop_survives_a_locked_database(monkeypatch):
-    from netmon import zeek
+    from darpan import zeek
     z = zeek.ZeekIngest.__new__(zeek.ZeekIngest)
     runs = []
 
@@ -115,7 +115,7 @@ def test_zeek_loop_survives_a_locked_database(monkeypatch):
 
 
 def test_notify_worker_survives_a_locked_database(monkeypatch):
-    from netmon import notify
+    from darpan import notify
     n = notify.Notifier.__new__(notify.Notifier)
     n.conn = LockedConn()
     import queue

@@ -8,8 +8,8 @@ import sqlite3
 
 import pytest
 
-from netmon import zeek
-from netmon.core import get_state, set_state as real_set_state
+from darpan import zeek
+from darpan.core import get_state, set_state as real_set_state
 
 CONN = [{"ts": 1700000000 + i, "uid": f"C{i}", "id.orig_h": "198.51.100.20", "id.orig_p": 5000 + i,
          "id.resp_h": "198.51.100.30", "id.resp_p": 22, "proto": "tcp", "conn_state": "S0"} for i in range(3)]

@@ -239,7 +239,7 @@ tests. Its findings are neither automatically correct nor automatically false po
 dependency audits, static analysis, tests or code review.
 
 Once the integration is verified as configured and operational (a completed scan with results on record), add this
-sentence to the Security & Code Quality section of the README and of the About page (`app/netmon/about.py`), linking
+sentence to the Security & Code Quality section of the README and of the About page (`app/darpan/about.py`), linking
 the name to https://exploithound.com, and change its state in `scripts/audit_report.py`:
 
 > Additional repository security analysis is performed using ExploitHound, providing another layer of automated
@@ -256,7 +256,7 @@ the name to https://exploithound.com, and change its state in `scripts/audit_rep
 - **Passive by design:** the monitor changes a firewall only through objects it created and recorded, only when an
   admin enabled that feature, and every automation ships off or in dry-run ([SECURITY.md](../SECURITY.md)).
 - **Firewall API privileges:** a feature that needs a new firewall API privilege documents it in
-  `app/netmon/fwperms.py` and [opnsense-permissions.md](opnsense-permissions.md).
+  `app/darpan/fwperms.py` and [opnsense-permissions.md](opnsense-permissions.md).
 - **Polling efficiency:** SNMP and API polling stay within the documented per-firewall cost
   ([firewall-resource-requirements.md](firewall-resource-requirements.md)); new polling has an interval, a timeout and
   bounded retries, and is measured before it ships.

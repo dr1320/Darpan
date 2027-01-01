@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, Mock, patch
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from fastapi import HTTPException
-from netmon import web  # noqa: F401  (register routes before importing views)
-from netmon import access, autoresp, block, changes_views as changes, fwperms, onboarding_views as onboarding
+from darpan import web  # noqa: F401  (register routes before importing views)
+from darpan import access, autoresp, block, changes_views as changes, fwperms, onboarding_views as onboarding
 
 MARKER = "synthetic-private-detail"
 SITE = {"name": "Fixture", "id": "fixture", "tz": "UTC"}
@@ -119,7 +119,7 @@ class OperatorPrivacy(unittest.TestCase):
 
 class DetectionPrivacy(unittest.TestCase):
     def test_rule_failure_cannot_pass_a_quiet_scenario(self):
-        from netmon import dtest as testing
+        from darpan import dtest as testing
         config = web.cfg
         with (patch.object(testing.SandboxDetector, "learning", return_value=7),
               patch.dict(testing.RULE_FN, {r: Mock(side_effect=RuntimeError(MARKER)) for r in testing.SCENARIOS["normal"]["rules"]})):
@@ -131,7 +131,7 @@ class DetectionPrivacy(unittest.TestCase):
         self.assertNotIn("RuntimeError", str(result))
 
     def test_scenario_page_and_isolation_error(self):
-        from netmon import dtest as testing, dtest_views as views
+        from darpan import dtest as testing, dtest_views as views
         request = SimpleNamespace(form=AsyncMock(return_value={"scenario": "normal"}))
         with (patch.object(views, "need"), patch.object(views, "check_csrf"), patch.object(views, "_site", return_value=web.cfg.sites[0]),
               patch.object(views, "page", body), patch.object(views, "_scenario_form", return_value=""),
@@ -146,7 +146,7 @@ class DetectionPrivacy(unittest.TestCase):
             self.assertNotIn(MARKER, blocked.exception.detail)
 
     def test_replay_errors_are_private_in_memory_and_storage(self):
-        from netmon import core, dtest as testing
+        from darpan import core, dtest as testing
         with (patch.object(testing, "evaluate", side_effect=RuntimeError(MARKER)),
               patch.object(core, "set_state") as save, patch.object(core, "audit")):
             replay = testing.Replay(web.cfg, Mock(), Mock(), web.cfg.sites[0], {"fanout": {"min_peers": 997}}, {}, 86400, "fixture")
@@ -159,7 +159,7 @@ class DetectionPrivacy(unittest.TestCase):
             self.assertNotIn("RuntimeError", str(state))
 
     def test_legacy_replay_details_are_not_redisplayed(self):
-        from netmon import core, dtest_views as views
+        from darpan import core, dtest_views as views
         old = {"errors": [MARKER], "done": 4}
         with patch.object(core, "get_state", return_value=(old, 123)):
             state, ts = views._last_replay(SITE)
@@ -169,7 +169,7 @@ class DetectionPrivacy(unittest.TestCase):
         self.assertEqual(old["errors"], [MARKER])
 
     def test_replay_rejects_invalid_objects_without_reflecting_input(self):
-        from netmon import dtest_views as views
+        from darpan import dtest_views as views
         with (patch.object(views, "need"), patch.object(views, "check_csrf"), patch.object(views, "_site"),
               patch.object(views.T, "start_replay") as start):
             for changes in (json.dumps([MARKER]), json.dumps({"rules": MARKER}), MARKER):
