@@ -1,0 +1,901 @@
+{
+  "schema": 2,
+  "project": "m0nitor",
+  "version": "2.13",
+  "asOf": "2026-12-28",
+  "source": "docs/roadmap.json",
+  "methodology": "docs/roadmap-methodology.md",
+  "method": {
+    "scope": "Current-release features only. Future-release items and verification tasks are listed, never counted.",
+    "development": {
+      "complete": 100,
+      "substantial": 75,
+      "partial": 50,
+      "early": 25,
+      "not_started": 0
+    },
+    "testing": {
+      "verified": 100,
+      "verified_partial": 75,
+      "automated": 50,
+      "none": 0
+    },
+    "readiness": "ready = implemented, verified on production, staging or lab evidence, nothing blocking",
+    "rounding": "down"
+  },
+  "indicators": {
+    "development": 95,
+    "testing": 79,
+    "readiness": 63
+  },
+  "features": {
+    "current": 140,
+    "future": 21,
+    "verification_tasks": 10
+  },
+  "development": {
+    "percent": 95,
+    "implemented": 130,
+    "counts": {
+      "complete": 130,
+      "substantial": 3,
+      "partial": 2,
+      "early": 0,
+      "not_started": 5
+    }
+  },
+  "testing": {
+    "percent": 79,
+    "verified": 89,
+    "counts": {
+      "verified": 89,
+      "verified_partial": 5,
+      "automated": 37,
+      "none": 9
+    }
+  },
+  "readiness": {
+    "percent": 63,
+    "ready": 89
+  },
+  "incomplete": [
+    {
+      "id": "sys.auth-view",
+      "title": "Authentication events view",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "snmp.interface-alerts",
+      "title": "Interface errors and utilization thresholds as findings",
+      "implementation": "partial",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "disc.inventory-identity",
+      "title": "Inventory names follow the device identity, not the address",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "ids.dtest-more",
+      "title": "Detection-test scenarios for IDS and firewall-log rules",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "dns.server-card",
+      "title": "Server page DNS card (transport and names with correlation confidence)",
+      "implementation": "partial",
+      "testing": "verified_partial",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "inc.export",
+      "title": "Incident export (report for a ticket or customer)",
+      "implementation": "substantial",
+      "testing": "automated",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "ex.certs",
+      "title": "External exposure checks: certificate expiry for published services (own addresses, opt-in)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "perf.detector",
+      "title": "Detector keeps its schedule when ClickHouse queries time out",
+      "implementation": "substantial",
+      "testing": "verified_partial",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "inst.installer",
+      "title": "Installer script for a fresh host",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "ui.identity-labels",
+      "title": "Every page labels devices by identity rather than address",
+      "implementation": "substantial",
+      "testing": "verified_partial",
+      "readiness": "not_ready",
+      "release": "current"
+    }
+  ],
+  "awaiting_verification": [
+    "col.netflow-v5",
+    "col.ipfix",
+    "col.sflow",
+    "col.flowdiag",
+    "col.multi-site",
+    "col.multi-lan",
+    "sys.vendor-parsers",
+    "sys.generic",
+    "sys.host-auth",
+    "snmp.v3",
+    "snmp.multivendor",
+    "disc.ndp-dhcp",
+    "disc.devices",
+    "ven.pfsense-block",
+    "tr.lan-lan",
+    "tr.ipv6",
+    "nat.wan-only",
+    "nat.guided",
+    "ids.device-events",
+    "dns.answers",
+    "zeek.ingest",
+    "zeek.script",
+    "zeek.mirror",
+    "ti.ids-cve",
+    "ti.software",
+    "ti.feeds",
+    "al.channels",
+    "al.routing",
+    "al.maintenance",
+    "al.autoresp-live",
+    "al.health",
+    "rep.wallboard-editor",
+    "rep.daily",
+    "perf.loop-recovery",
+    "sec.roles",
+    "sec.site-restrict",
+    "sec.quality-audit",
+    "sec.abuse-list",
+    "int.webhook",
+    "ui.onboarding",
+    "ui.about"
+  ],
+  "future": [
+    {
+      "id": "sys.tls",
+      "title": "TLS syslog (RFC 5425) on the monitor",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "snmp.librenms",
+      "title": "Optional LibreNMS adapter for interface counters",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "disc.netbox",
+      "title": "Optional NetBox adapter for inventory and prefixes",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "ven.enforcement",
+      "title": "Blocking adapters for other vendors",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "geo.policy-vendors",
+      "title": "GeoIP policy read from other vendors",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "dns.resolvers",
+      "title": "Query logs from other resolvers (Pi-hole, BIND, Windows DNS)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "zeek.guided",
+      "title": "Guided Zeek sensor setup from the UI",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "ti.versions",
+      "title": "Version-aware software matching",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "bl.more-rules",
+      "title": "Learned baselines for the other rules (they use thresholds or novelty today)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "rep.csv",
+      "title": "CSV export of tables and findings",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "rep.scheduled",
+      "title": "Scheduled reports (weekly traffic and security summary)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "ex.ports",
+      "title": "Opt-in check of open ports on your own published addresses",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "perf.scale-out",
+      "title": "Several collectors or ClickHouse shards for large sites",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "sec.sso",
+      "title": "Single sign-on (OIDC)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.fleet-sites",
+      "title": "Import firewalls and sites from an OPNsense fleet manager",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.fleet-health",
+      "title": "Monitoring health and findings exported to a fleet manager's view",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.tickets",
+      "title": "Incidents create or update tickets in a ticketing / PSA system",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.assets",
+      "title": "Device identities linked to assets in an IT documentation system",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.api-tokens",
+      "title": "Read-only API tokens for other systems",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "inst.images",
+      "title": "Published release images",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "test.e2e",
+      "title": "Browser end-to-end tests against the demo",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    }
+  ],
+  "verification_tasks": [
+    {
+      "id": "ven.pfsense",
+      "title": "pfSense real-device validation (softflowd capture mode, UDP filterlog, REST blocking)",
+      "release": "current",
+      "progress": "not_started",
+      "blocked_by": "No pfSense hardware available to the project."
+    },
+    {
+      "id": "ven.fortigate",
+      "title": "FortiGate real-device validation (NetFlow v9/IPFIX per interface, key=value syslog)",
+      "release": "current",
+      "progress": "not_started",
+      "blocked_by": "No FortiGate hardware available to the project."
+    },
+    {
+      "id": "ven.others",
+      "title": "Real-device validation of the remaining 17 PARTIAL families",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "ven.generic",
+      "title": "Aruba, Omada and generic devices on real hardware",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "perf.large",
+      "title": "Measured CPU/RAM sizing above 500 flows/s on target hardware",
+      "release": "future",
+      "progress": "not_started"
+    },
+    {
+      "id": "sec.review",
+      "title": "Independent security review",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "inst.restore-drill",
+      "title": "Restore drill on a fresh VM",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "ui.a11y",
+      "title": "Accessibility review (keyboard, contrast, screen readers)",
+      "release": "future",
+      "progress": "not_started"
+    },
+    {
+      "id": "test.second-vendor",
+      "title": "A second vendor verified on hardware",
+      "release": "current",
+      "progress": "not_started",
+      "blocked_by": "No pfSense or FortiGate hardware available to the project."
+    },
+    {
+      "id": "test.v1",
+      "title": "1.0 release criteria: installer, restore drill, second vendor verified",
+      "release": "current",
+      "progress": "not_started"
+    }
+  ],
+  "categories": [
+    {
+      "id": "collection",
+      "title": "NetFlow, IPFIX and sFlow collection",
+      "features": 9,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 66,
+      "readiness": 33
+    },
+    {
+      "id": "syslog",
+      "title": "Syslog collection and normalization",
+      "features": 8,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 87,
+      "testing": 68,
+      "readiness": 50
+    },
+    {
+      "id": "snmp",
+      "title": "SNMP monitoring",
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 90,
+      "testing": 60,
+      "readiness": 40
+    },
+    {
+      "id": "discovery",
+      "title": "Device discovery and inventory",
+      "features": 8,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 87,
+      "testing": 75,
+      "readiness": 62
+    },
+    {
+      "id": "vendors",
+      "title": "Firewall and network vendor compatibility",
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 4,
+      "development": 100,
+      "testing": 87,
+      "readiness": 75
+    },
+    {
+      "id": "traffic",
+      "title": "Traffic analysis",
+      "features": 9,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 88,
+      "readiness": 77
+    },
+    {
+      "id": "nat",
+      "title": "NAT attribution",
+      "features": 5,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 80,
+      "readiness": 60
+    },
+    {
+      "id": "geo",
+      "title": "Geographic mapping",
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 100,
+      "readiness": 100
+    },
+    {
+      "id": "ids",
+      "title": "IDS and security detection",
+      "features": 8,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 87,
+      "testing": 84,
+      "readiness": 75
+    },
+    {
+      "id": "dns",
+      "title": "DNS analysis",
+      "features": 6,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 91,
+      "testing": 87,
+      "readiness": 66
+    },
+    {
+      "id": "zeek",
+      "title": "Zeek integration",
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 37,
+      "readiness": 25
+    },
+    {
+      "id": "intel",
+      "title": "Threat intelligence",
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 70,
+      "readiness": 40
+    },
+    {
+      "id": "baselines",
+      "title": "Baseline learning and anomaly detection",
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 100,
+      "readiness": 100
+    },
+    {
+      "id": "incidents",
+      "title": "Incident management and investigation",
+      "features": 6,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 95,
+      "testing": 91,
+      "readiness": 83
+    },
+    {
+      "id": "alerting",
+      "title": "Alerting and notifications",
+      "features": 8,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 71,
+      "readiness": 37
+    },
+    {
+      "id": "reporting",
+      "title": "Wallboards and reporting",
+      "features": 4,
+      "future": 2,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 62,
+      "readiness": 50
+    },
+    {
+      "id": "exposure",
+      "title": "Network exposure analysis",
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 75,
+      "testing": 75,
+      "readiness": 75
+    },
+    {
+      "id": "performance",
+      "title": "Performance and scalability",
+      "features": 6,
+      "future": 1,
+      "verification_tasks": 1,
+      "development": 95,
+      "testing": 87,
+      "readiness": 66
+    },
+    {
+      "id": "security",
+      "title": "Privacy and security hardening",
+      "features": 13,
+      "future": 1,
+      "verification_tasks": 1,
+      "development": 100,
+      "testing": 84,
+      "readiness": 69
+    },
+    {
+      "id": "integrations",
+      "title": "External integrations",
+      "features": 1,
+      "future": 5,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 50,
+      "readiness": 0
+    },
+    {
+      "id": "install",
+      "title": "Installation and upgrades",
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 1,
+      "development": 80,
+      "testing": 80,
+      "readiness": 80
+    },
+    {
+      "id": "ui",
+      "title": "User interface and experience",
+      "features": 9,
+      "future": 0,
+      "verification_tasks": 1,
+      "development": 97,
+      "testing": 86,
+      "readiness": 66
+    },
+    {
+      "id": "testing",
+      "title": "Testing and production readiness",
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 2,
+      "development": 100,
+      "testing": 100,
+      "readiness": 100
+    }
+  ],
+  "vendors": {
+    "total": 24,
+    "verified_on_hardware": 1,
+    "vendor_parser_unverified": 20,
+    "generic_unverified": 3,
+    "rows": [
+      {
+        "id": "opnsense",
+        "name": "OPNsense",
+        "profile": "VERIFIED",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "yes",
+        "status": "verified"
+      },
+      {
+        "id": "pfsense",
+        "name": "pfSense",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "fortigate",
+        "name": "Fortinet FortiGate",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "panos",
+        "name": "Palo Alto Networks PAN-OS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "cisco_asa",
+        "name": "Cisco ASA",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "cisco_ftd",
+        "name": "Cisco Firepower / FTD",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "cisco_ios",
+        "name": "Cisco IOS / IOS-XE",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "meraki",
+        "name": "Cisco Meraki MX",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "junos",
+        "name": "Juniper SRX / Junos",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "mikrotik",
+        "name": "MikroTik RouterOS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "unifi",
+        "name": "Ubiquiti UniFi gateways / UDM",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "edgeos",
+        "name": "Ubiquiti EdgeRouter / EdgeOS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "vyos",
+        "name": "VyOS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "linux",
+        "name": "Linux nftables / iptables",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "openwrt",
+        "name": "OpenWrt",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "ddwrt",
+        "name": "DD-WRT",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "sophos",
+        "name": "Sophos Firewall (SFOS)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "sonicwall",
+        "name": "SonicWall (SonicOS)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "watchguard",
+        "name": "WatchGuard Firebox",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "checkpoint",
+        "name": "Check Point (Gaia)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "huawei",
+        "name": "Huawei (USG / AR / CE)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting"
+      },
+      {
+        "id": "aruba",
+        "name": "HPE Aruba (CX / AOS-S)",
+        "profile": "GENERIC",
+        "implementation": "generic",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "generic"
+      },
+      {
+        "id": "omada",
+        "name": "TP-Link Omada",
+        "profile": "GENERIC",
+        "implementation": "generic",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "generic"
+      },
+      {
+        "id": "generic",
+        "name": "Generic router / switch / firewall",
+        "profile": "GENERIC",
+        "implementation": "generic",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "generic"
+      }
+    ]
+  }
+}

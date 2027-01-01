@@ -1,0 +1,2253 @@
+{
+ "$comment": "The authoritative m0nitor roadmap and feature inventory. Each feature records implementation, testing, readiness and release separately; see docs/roadmap-methodology.md. scripts/dev_status.py validates it and generates docs/ROADMAP.md, ROADMAP.md, docs/vendor-compatibility.md, docs/dev-status.json, the status cards, the badges and the README status block. Change an item in the same commit as the work, then run python3 scripts/dev_status.py.",
+ "schema": 2,
+ "asOf": "2026-12-28",
+ "categories": [
+  {
+   "id": "collection",
+   "title": "NetFlow, IPFIX and sFlow collection",
+   "short": "Flow collection",
+   "docs": "docs/architecture.md"
+  },
+  {
+   "id": "syslog",
+   "title": "Syslog collection and normalization",
+   "short": "Syslog",
+   "docs": "docs/vendors.md"
+  },
+  {
+   "id": "snmp",
+   "title": "SNMP monitoring",
+   "short": "SNMP",
+   "docs": "docs/firewall-resource-requirements.md"
+  },
+  {
+   "id": "discovery",
+   "title": "Device discovery and inventory",
+   "short": "Discovery and inventory",
+   "docs": "docs/devices.md"
+  },
+  {
+   "id": "vendors",
+   "title": "Firewall and network vendor compatibility",
+   "short": "Vendor compatibility",
+   "docs": "docs/vendor-compatibility.md"
+  },
+  {
+   "id": "traffic",
+   "title": "Traffic analysis",
+   "short": "Traffic analysis",
+   "docs": "docs/maps.md"
+  },
+  {
+   "id": "nat",
+   "title": "NAT attribution",
+   "short": "NAT attribution",
+   "docs": "docs/nat-attribution.md"
+  },
+  {
+   "id": "geo",
+   "title": "Geographic mapping",
+   "short": "Geographic mapping",
+   "docs": "docs/geoip.md"
+  },
+  {
+   "id": "ids",
+   "title": "IDS and security detection",
+   "short": "IDS and detection",
+   "docs": "docs/alerting.md"
+  },
+  {
+   "id": "dns",
+   "title": "DNS analysis",
+   "short": "DNS analysis",
+   "docs": "docs/dns-zeek-hostlogs.md"
+  },
+  {
+   "id": "zeek",
+   "title": "Zeek integration",
+   "short": "Zeek",
+   "docs": "docs/zeek-sensor.md"
+  },
+  {
+   "id": "intel",
+   "title": "Threat intelligence",
+   "short": "Threat intelligence",
+   "docs": "docs/threat-intel.md"
+  },
+  {
+   "id": "baselines",
+   "title": "Baseline learning and anomaly detection",
+   "short": "Baselines and anomalies",
+   "docs": "docs/investigation.md"
+  },
+  {
+   "id": "incidents",
+   "title": "Incident management and investigation",
+   "short": "Incidents and investigation",
+   "docs": "docs/investigation.md"
+  },
+  {
+   "id": "alerting",
+   "title": "Alerting and notifications",
+   "short": "Alerting",
+   "docs": "docs/alerting.md"
+  },
+  {
+   "id": "reporting",
+   "title": "Wallboards and reporting",
+   "short": "Wallboards and reporting",
+   "docs": "docs/maps.md"
+  },
+  {
+   "id": "exposure",
+   "title": "Network exposure analysis",
+   "short": "Exposure analysis",
+   "docs": "docs/alerting.md"
+  },
+  {
+   "id": "performance",
+   "title": "Performance and scalability",
+   "short": "Performance",
+   "docs": "docs/performance-benchmarks.md"
+  },
+  {
+   "id": "security",
+   "title": "Privacy and security hardening",
+   "short": "Privacy and security",
+   "docs": "docs/privacy-hardening.md"
+  },
+  {
+   "id": "integrations",
+   "title": "External integrations",
+   "short": "External integrations",
+   "docs": "docs/api.md"
+  },
+  {
+   "id": "install",
+   "title": "Installation and upgrades",
+   "short": "Install and upgrade",
+   "docs": "docs/install.md"
+  },
+  {
+   "id": "ui",
+   "title": "User interface and experience",
+   "short": "User interface",
+   "docs": "docs/README.md"
+  },
+  {
+   "id": "testing",
+   "title": "Testing and production readiness",
+   "short": "Testing and readiness",
+   "docs": "docs/field-validation.md"
+  }
+ ],
+ "items": [
+  {
+   "id": "col.pipeline",
+   "category": "collection",
+   "title": "Akvorado pipeline: inlet, Kafka, outlet and ClickHouse flow storage",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "Runs on the reference deployment since 2026-10-29."
+  },
+  {
+   "id": "col.netflow-v9",
+   "category": "collection",
+   "title": "NetFlow v9 from OPNsense (WAN and LAN, per host after NAT)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "The reference deployment's only flow source."
+  },
+  {
+   "id": "col.netflow-v5",
+   "category": "collection",
+   "title": "NetFlow v5",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_flowdiag.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Decoded by Akvorado; flowdiag decoder tests are synthetic. No v5 exporter has been checked."
+  },
+  {
+   "id": "col.ipfix",
+   "category": "collection",
+   "title": "IPFIX on 2055 and 4739",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_flowdiag.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Synthetic decoder tests only; no IPFIX exporter has been checked."
+  },
+  {
+   "id": "col.sflow",
+   "category": "collection",
+   "title": "sFlow v5 on 6343",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_flowdiag.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Synthetic decoder tests only; no sFlow agent has been checked."
+  },
+  {
+   "id": "col.flowdiag",
+   "category": "collection",
+   "title": "Export check: templates, sequence gaps, duplicates, clock drift and sampling (flowdiag --record)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_flowdiag.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.59",
+   "note": "Tested on synthetic packets; the recorded export check has not been published for a real exporter."
+  },
+  {
+   "id": "col.host-acl",
+   "category": "collection",
+   "title": "Collector ports open only to registered device addresses",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "note": "Host firewall rendered from the configured sites (netmon-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only. v2.00 adds synthetic tests for configuration permissions and Caddy rollback. No live validation."
+  },
+  {
+   "id": "col.multi-site",
+   "category": "collection",
+   "title": "Several firewalls and sites in one installation",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_sites.py",
+    "app/tests/test_access.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.41",
+   "note": "Tests and the demo use several sites; the reference deployment has one firewall."
+  },
+  {
+   "id": "col.multi-lan",
+   "category": "collection",
+   "title": "Several LAN interfaces per firewall (physical, VLAN, bridge)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_lan_interfaces.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.68",
+   "note": "Requested in issue #18. The reference deployment has one LAN interface; multi-LAN is tested with synthetic data and the query shape was checked against ClickHouse."
+  },
+  {
+   "id": "sys.ingest",
+   "category": "syslog",
+   "title": "Remote syslog over UDP and TCP on 5514 (rsyslog, per-source rate limits)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "sys.filterlog",
+   "category": "syslog",
+   "title": "OPNsense filterlog: allow/deny decisions, rule, interface and direction",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "sys.suricata",
+   "category": "syslog",
+   "title": "Suricata EVE alerts",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "sys.opnsense-events",
+   "category": "syslog",
+   "title": "OPNsense audit, VPN and gateway events",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "Configuration changes feed What changed?."
+  },
+  {
+   "id": "sys.vendor-parsers",
+   "category": "syslog",
+   "title": "Vendor parsers for 17 more firewall families, normalized to common categories",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_vendors.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.14",
+   "note": "Synthetic fixtures from documented formats. See the vendor compatibility matrix."
+  },
+  {
+   "id": "sys.generic",
+   "category": "syslog",
+   "title": "Generic syslog stored and categorized by keyword (no firewall decisions)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_vendors.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.14",
+   "note": "No generic device sends to the reference deployment."
+  },
+  {
+   "id": "sys.host-auth",
+   "category": "syslog",
+   "title": "Server authentication logs (sshd, sudo, su)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_health_dns.py"
+   ],
+   "readiness": "not_ready"
+  },
+  {
+   "id": "sys.auth-view",
+   "category": "syslog",
+   "title": "Authentication events view",
+   "release": "current",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Carried over from the previous roadmap. Configuration changes already have their own evidence page."
+  },
+  {
+   "id": "sys.tls",
+   "category": "syslog",
+   "title": "TLS syslog (RFC 5425) on the monitor",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Devices can send it; the monitor does not accept it yet."
+  },
+  {
+   "id": "snmp.counters",
+   "category": "snmp",
+   "title": "Interface counters over SNMP v2c from OPNsense",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "Checked against the firewall on 2026-10-29."
+  },
+  {
+   "id": "snmp.v3",
+   "category": "snmp",
+   "title": "SNMPv3 (auth and privacy) with sealed secrets",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_devices.py",
+    "app/tests/test_secretbox.py"
+   ],
+   "readiness": "not_ready"
+  },
+  {
+   "id": "snmp.resources",
+   "category": "snmp",
+   "title": "Firewall CPU, memory and state-table discovery for the capacity planner",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.28"
+  },
+  {
+   "id": "snmp.multivendor",
+   "category": "snmp",
+   "title": "SNMP polling of other vendors' devices",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_devices.py",
+    "app/tests/test_counters.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.14"
+  },
+  {
+   "id": "snmp.interface-alerts",
+   "category": "snmp",
+   "title": "Interface errors and utilization thresholds as findings",
+   "release": "current",
+   "implementation": "partial",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Interface errors and discards from SNMP already turn the firewall-resources health check to warning. Utilization thresholds and findings are not built."
+  },
+  {
+   "id": "snmp.librenms",
+   "category": "snmp",
+   "title": "Optional LibreNMS adapter for interface counters",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "disc.arp",
+   "category": "discovery",
+   "title": "Discovery from traffic and the firewall's ARP table",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "disc.ndp-dhcp",
+   "category": "discovery",
+   "title": "IPv6 neighbour table and DHCP leases as identity evidence",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_identity.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.41",
+   "note": "Needs two optional API privileges that the reference deployment has not granted."
+  },
+  {
+   "id": "disc.identity",
+   "category": "discovery",
+   "title": "Persistent device identity across address changes",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.41"
+  },
+  {
+   "id": "disc.identity-review",
+   "category": "discovery",
+   "title": "Identity review: merge, separate, undo and rename with audit",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.41",
+   "note": "Staging run on real ARP data: no false suggestions."
+  },
+  {
+   "id": "disc.types",
+   "category": "discovery",
+   "title": "Device type and vendor classification",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "disc.inventory",
+   "category": "discovery",
+   "title": "Inventory names, expected devices and owners",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "disc.devices",
+   "category": "discovery",
+   "title": "Settings → Devices: additional routers and switches with supported / configured / receiving per protocol",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_devices.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.14",
+   "note": "Only the site firewall sends to the reference deployment; additional devices are shown in the demo."
+  },
+  {
+   "id": "disc.inventory-identity",
+   "category": "discovery",
+   "title": "Inventory names follow the device identity, not the address",
+   "release": "current",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Names are still stored per address."
+  },
+  {
+   "id": "disc.netbox",
+   "category": "discovery",
+   "title": "Optional NetBox adapter for inventory and prefixes",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "ven.opnsense",
+   "category": "vendors",
+   "title": "OPNsense 26.x: flows, logs, IDS, DNS, API inventory, GeoIP policy and blocking",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "The VERIFIED profile."
+  },
+  {
+   "id": "ven.profiles",
+   "category": "vendors",
+   "title": "24 device profiles with a generated compatibility table kept in sync by tests",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.14"
+  },
+  {
+   "id": "ven.pfsense",
+   "category": "vendors",
+   "title": "pfSense real-device validation (softflowd capture mode, UDP filterlog, REST blocking)",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "blocked_by": "No pfSense hardware available to the project.",
+   "note": "Parser and capture-mode logic are fixture-tested."
+  },
+  {
+   "id": "ven.fortigate",
+   "category": "vendors",
+   "title": "FortiGate real-device validation (NetFlow v9/IPFIX per interface, key=value syslog)",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "blocked_by": "No FortiGate hardware available to the project.",
+   "note": "Parser and routed NAT attribution are fixture-tested."
+  },
+  {
+   "id": "ven.others",
+   "category": "vendors",
+   "title": "Real-device validation of the remaining 17 PARTIAL families",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "note": "Needs a report from a real device following the field validation procedure."
+  },
+  {
+   "id": "ven.generic",
+   "category": "vendors",
+   "title": "Aruba, Omada and generic devices on real hardware",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "note": "Generic flows, SNMP and syslog storage only."
+  },
+  {
+   "id": "ven.pfsense-block",
+   "category": "vendors",
+   "title": "Approval-gated blocking on pfSense (REST API package)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_sites.py",
+    "app/tests/test_vendors.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.14",
+   "note": "Tested against a fake firewall only."
+  },
+  {
+   "id": "ven.enforcement",
+   "category": "vendors",
+   "title": "Blocking adapters for other vendors",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Every other vendor stays monitoring-only until its monitoring path is verified on hardware."
+  },
+  {
+   "id": "ven.field-procedure",
+   "category": "vendors",
+   "title": "Field validation procedure and result template",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.59",
+   "note": "docs/field-validation.md."
+  },
+  {
+   "id": "tr.servers",
+   "category": "traffic",
+   "title": "Per-server bandwidth and history",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.connections",
+   "category": "traffic",
+   "title": "Connections with direction, protocol, port, country and organization filters",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.countries",
+   "category": "traffic",
+   "title": "Countries and organizations (ASN) views",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.explorer",
+   "category": "traffic",
+   "title": "Advanced flow explorer (Akvorado console)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.what-changed",
+   "category": "traffic",
+   "title": "What changed? period comparisons in each firewall's time zone",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.42"
+  },
+  {
+   "id": "tr.apps",
+   "category": "traffic",
+   "title": "Application dependency map with outage impact",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.47",
+   "note": "Staging on real data: 22 dependencies over 7 days in 0.6 s. No applications defined on the reference deployment yet."
+  },
+  {
+   "id": "tr.segments",
+   "category": "traffic",
+   "title": "Segmentation policies checked against observed traffic",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.46",
+   "note": "Staging on real data flagged a development port used from VPN clients."
+  },
+  {
+   "id": "tr.lan-lan",
+   "category": "traffic",
+   "title": "LAN-to-LAN traffic that does not cross the firewall",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_health_dns.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Through the optional Zeek sensor on a mirror port (by design: flows that never cross the firewall cannot be exported by it). No sensor runs on the reference deployment."
+  },
+  {
+   "id": "tr.ipv6",
+   "category": "traffic",
+   "title": "IPv6 parity in every traffic view",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_block.py",
+    "app/tests/test_geoblocks.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "IPv6 addresses are handled in code and tests; the reference network carries little IPv6."
+  },
+  {
+   "id": "nat.return-path",
+   "category": "nat",
+   "title": "Shared outbound NAT attributed to LAN hosts from the return path, with confidence tiers",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "Manual two-host upload check on OPNsense: both hosts high, sum equals WAN egress."
+  },
+  {
+   "id": "nat.one-to-one",
+   "category": "nat",
+   "title": "1:1 NAT and port-forward mapping",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "nat.honest",
+   "category": "nat",
+   "title": "Unanswered connections, asymmetric routing, duplicates and export loss handled without over-attribution",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.59",
+   "note": "Scenario tests against a real ClickHouse in CI."
+  },
+  {
+   "id": "nat.wan-only",
+   "category": "nat",
+   "title": "wan_only tier for capture-mode exporters (no LAN side)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_nat_scenarios.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.59",
+   "note": "Needs a pfSense softflowd run."
+  },
+  {
+   "id": "nat.guided",
+   "category": "nat",
+   "title": "In-app guided NAT validation",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_nat_scenarios.py",
+    "app/tests/test_onboarding.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.59",
+   "note": "Not yet run on the reference deployment."
+  },
+  {
+   "id": "geo.country-asn",
+   "category": "geo",
+   "title": "Country and ASN lookup (IPinfo)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.city",
+   "category": "geo",
+   "title": "City-level placement (DB-IP)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "note": "v2.05: City metadata and refresh errors omit backend details. Synthetic checks in app/tests/test_dashboard_privacy.py.",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.map",
+   "category": "geo",
+   "title": "World map: arcs, zoom, tooltips with WAN address or alias, LAN hosts and reverse DNS",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.policy",
+   "category": "geo",
+   "title": "Live GeoIP policy from OPNsense: policy vs. enforcement",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.blocks",
+   "category": "geo",
+   "title": "Logged blocks by country over 7 days",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "note": "v2.05: Country database paths and rule lookup errors stay private. Synthetic checks in app/tests/test_dashboard_privacy.py.",
+   "since": "v1.61"
+  },
+  {
+   "id": "geo.policy-vendors",
+   "category": "geo",
+   "title": "GeoIP policy read from other vendors",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Waits for real-device validation of those vendors."
+  },
+  {
+   "id": "ids.suricata",
+   "category": "ids",
+   "title": "Suricata IDS alerts as findings",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.flow-rules",
+   "category": "ids",
+   "title": "Flow rules: new country or network, outbound volume, unexpected inbound, fan-out, beaconing",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.fw-rules",
+   "category": "ids",
+   "title": "Blocked-traffic patterns from firewall logs",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.explainable",
+   "category": "ids",
+   "title": "Every finding carries evidence, query, baseline, alternatives and next steps",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.device-events",
+   "category": "ids",
+   "title": "Rules over device events: VPN, interface, routing, HA, configuration, failed logins",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified_partial",
+   "evidence": "production",
+   "readiness": "not_ready",
+   "since": "v1.14",
+   "note": "OPNsense events verified; other vendors' events fixture-only."
+  },
+  {
+   "id": "ids.dtest",
+   "category": "ids",
+   "title": "Detection tests on synthetic data and rule-change replay",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.50",
+   "note": "All six scenarios ran through the real rules on real ClickHouse. v2.04 adds synthetic checks for private failure messages and failed rule evaluations in app/tests/test_operator_privacy.py."
+  },
+  {
+   "id": "ids.dtest-more",
+   "category": "ids",
+   "title": "Detection-test scenarios for IDS and firewall-log rules",
+   "release": "current",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Carried over from the previous roadmap. Traffic rules are covered today."
+  },
+  {
+   "id": "ids.detections",
+   "category": "ids",
+   "title": "Saved-search detections with admin review",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.49",
+   "note": "A staging detection fired once and was not due again within its interval."
+  },
+  {
+   "id": "dns.transport",
+   "category": "dns",
+   "title": "DNS transport per host: resolvers, DoT, possible DoH, bypass",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "dns.querylog",
+   "category": "dns",
+   "title": "Unbound query log ingestion",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "dns.names",
+   "category": "dns",
+   "title": "Names for remote addresses from the host's own lookups",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "note": "Catch-up fixed in v1.60."
+  },
+  {
+   "id": "dns.anomaly",
+   "category": "dns",
+   "title": "DNS anomaly rule",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "dns.server-card",
+   "category": "dns",
+   "title": "Server page DNS card (transport and names with correlation confidence)",
+   "release": "current",
+   "implementation": "partial",
+   "testing": "verified_partial",
+   "evidence": "production",
+   "readiness": "not_ready",
+   "note": "Names appear under remote addresses; the dedicated server card is carried over from the previous roadmap."
+  },
+  {
+   "id": "dns.answers",
+   "category": "dns",
+   "title": "Answer and TTL correlation from Zeek dns.log",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_health_dns.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Needs a Zeek sensor."
+  },
+  {
+   "id": "dns.resolvers",
+   "category": "dns",
+   "title": "Query logs from other resolvers (Pi-hole, BIND, Windows DNS)",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "zeek.ingest",
+   "category": "zeek",
+   "title": "Zeek dns, conn, ssl, http and notice JSON ingestion",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_health_dns.py",
+    "app/tests/test_dtest.py",
+    "app/tests/test_zeek_retry.py",
+    "app/tests/test_dedup.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "No sensor runs on the reference deployment."
+  },
+  {
+   "id": "zeek.script",
+   "category": "zeek",
+   "title": "Zeek sensor as a compose profile (pinned zeek 9.0.0, read-only, capture caps)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Compose profile with pinned zeek 9.0.0, read-only, capture caps. Not exercised by CI."
+  },
+  {
+   "id": "zeek.mirror",
+   "category": "zeek",
+   "title": "Proxmox mirror-port helper (host/pve-mirror)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "none",
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Shipped, not active on the reference deployment."
+  },
+  {
+   "id": "zeek.coverage",
+   "category": "zeek",
+   "title": "Coverage page shows Zeek as awaiting until data arrives",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "zeek.guided",
+   "category": "zeek",
+   "title": "Guided Zeek sensor setup from the UI",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "ti.radar",
+   "category": "intel",
+   "title": "ExploitHound Threat Radar fetch (CISA KEV, EPSS, new CVEs)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "note": "The dashboard uses fixed status messages for cached and manual fetch failures. Refresh audits record success or failure without exception text.",
+   "readiness": "ready"
+  },
+  {
+   "id": "ti.ids-cve",
+   "category": "intel",
+   "title": "IDS findings that cite exploited CVEs are marked",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_threatradar.py"
+   ],
+   "readiness": "not_ready",
+   "note": "No IDS finding on the reference deployment has cited a radar CVE yet. Query failures show a warning without backend details or a false zero count."
+  },
+  {
+   "id": "ti.software",
+   "category": "intel",
+   "title": "Server software matched against current CVEs",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_threatradar.py"
+   ],
+   "readiness": "not_ready",
+   "note": "Name matching only, no versions."
+  },
+  {
+   "id": "ti.hunt",
+   "category": "intel",
+   "title": "Retrospective threat hunt against indicator lists",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.45",
+   "note": "Staging: a 7-day hunt over 4 indicators took 12–18 s with matches tied to named devices."
+  },
+  {
+   "id": "ti.versions",
+   "category": "intel",
+   "title": "Version-aware software matching",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "ti.feeds",
+   "category": "intel",
+   "title": "Optional address and domain reputation feeds for hunts",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_hunt.py"
+   ],
+   "readiness": "not_ready",
+   "note": "Admins add HTTPS indicator feeds (hunt.py feed_loop: HTTPS only, size-limited, replaced lists marked inactive); used by hunts, never by a finding alone."
+  },
+  {
+   "id": "bl.learned",
+   "category": "baselines",
+   "title": "Learned hour-of-day baseline for outbound volume; roles and schedules",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.44",
+   "note": "Only the outbound-volume rule has an hour-of-day baseline."
+  },
+  {
+   "id": "bl.exceptions",
+   "category": "baselines",
+   "title": "Precise exceptions with preview, hit counts and review dates",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.44"
+  },
+  {
+   "id": "bl.normal",
+   "category": "baselines",
+   "title": "This is normal: scope by rule, finding or device; rule scope preselected for varying subjects",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.63"
+  },
+  {
+   "id": "bl.acked",
+   "category": "baselines",
+   "title": "Acknowledged findings absorb repeats until quiet, unless severity rises",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.63"
+  },
+  {
+   "id": "bl.more-rules",
+   "category": "baselines",
+   "title": "Learned baselines for the other rules (they use thresholds or novelty today)",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "inc.correlation",
+   "category": "incidents",
+   "title": "Incidents: related findings grouped with a timeline",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.43"
+  },
+  {
+   "id": "inc.workflow",
+   "category": "incidents",
+   "title": "Assign, resolve, dismiss and reopen incidents",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.51"
+  },
+  {
+   "id": "inc.search",
+   "category": "incidents",
+   "title": "Plain-English, read-only investigation search",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "staging",
+   "readiness": "ready",
+   "since": "v1.49",
+   "note": "v1.91 bounds address matching with synthetic IPv4, IPv6, prefix and malformed-input checks."
+  },
+  {
+   "id": "inc.ai",
+   "category": "incidents",
+   "title": "Preview-first AI analysis with pseudonymized evidence",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "inc.config-evidence",
+   "category": "incidents",
+   "title": "Configuration-change evidence page",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.42"
+  },
+  {
+   "id": "inc.export",
+   "category": "incidents",
+   "title": "Incident export (report for a ticket or customer)",
+   "release": "current",
+   "implementation": "substantial",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_incidents.py"
+   ],
+   "readiness": "not_ready",
+   "note": "Evidence export as JSON per incident (analyst role, audited). A formatted report for a ticket or customer is not built."
+  },
+  {
+   "id": "al.pushover",
+   "category": "alerting",
+   "title": "Pushover notifications",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "al.channels",
+   "category": "alerting",
+   "title": "Email, SMS, webhook, Slack, Teams, Discord and ntfy",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_web.py",
+    "app/tests/test_incidents.py",
+    "app/tests/test_secretbox.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Delivery tested against fakes only."
+  },
+  {
+   "id": "al.routing",
+   "category": "alerting",
+   "title": "Routing by severity and category, quiet hours, rate limits and dedup per incident",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified_partial",
+   "evidence": "production",
+   "readiness": "not_ready",
+   "since": "v1.43",
+   "note": "Severity routing and dedup run in production; quiet hours and daily summary are test-only."
+  },
+  {
+   "id": "al.maintenance",
+   "category": "alerting",
+   "title": "Maintenance windows mute notifications",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_web.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "al.block",
+   "category": "alerting",
+   "title": "Approval-gated blocking through m0nitor's own alias",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "al.autoresp-dry",
+   "category": "alerting",
+   "title": "Auto-response in dry-run mode",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "Decisions are logged on the reference deployment."
+  },
+  {
+   "id": "al.autoresp-live",
+   "category": "alerting",
+   "title": "Auto-response enforcing blocks",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_respond.py",
+    "app/tests/test_rendering.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "Off on the reference deployment. v1.98 adds synthetic tests for failed rule reads, setup recovery and exception privacy."
+  },
+  {
+   "id": "al.health",
+   "category": "alerting",
+   "title": "Health notifications (off by default)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_health_dns.py"
+   ],
+   "readiness": "not_ready",
+   "note": "health.py raises one alert per failing source check and sends recovery notices when health notifications are enabled (off by default)."
+  },
+  {
+   "id": "rep.wallboards",
+   "category": "reporting",
+   "title": "Wallboards for shared screens",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "rep.wallboard-editor",
+   "category": "reporting",
+   "title": "Visual wallboard editor, per-tile settings, rotation, import/export and wall-sized flow map",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_wallboards.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.71",
+   "note": "v1.90 adds a synthetic selector test for authorized board IDs. Layout validation, seeding, editor API, import/export and rotation have automated tests; the editor and flow map were exercised in a browser on the synthetic demo only, not yet on real traffic."
+  },
+  {
+   "id": "rep.overview",
+   "category": "reporting",
+   "title": "One-screen overview that fits any window",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.55"
+  },
+  {
+   "id": "rep.csv",
+   "category": "reporting",
+   "title": "CSV export of tables and findings",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "rep.daily",
+   "category": "reporting",
+   "title": "Daily summary notification",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "none",
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "notify.py summary loop. No automated test exercises the daily summary."
+  },
+  {
+   "id": "rep.scheduled",
+   "category": "reporting",
+   "title": "Scheduled reports (weekly traffic and security summary)",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "ex.inbound",
+   "category": "exposure",
+   "title": "Unexpected inbound services",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ex.published",
+   "category": "exposure",
+   "title": "Internet-reachable servers (port forwards, 1:1 NAT) marked in threat intel",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready"
+  },
+  {
+   "id": "ex.new-services",
+   "category": "exposure",
+   "title": "Newly observed inbound services in What changed?",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.42"
+  },
+  {
+   "id": "ex.certs",
+   "category": "exposure",
+   "title": "External exposure checks: certificate expiry for published services (own addresses, opt-in)",
+   "release": "current",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "ex.ports",
+   "category": "exposure",
+   "title": "Opt-in check of open ports on your own published addresses",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "perf.pipeline",
+   "category": "performance",
+   "title": "End-to-end pipeline benchmark: no loss up to 48,207 flows/s",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "lab",
+   "readiness": "ready",
+   "since": "v1.59",
+   "note": "Isolated bench stack, synthetic NetFlow v9; generator-bound. v1.97 adds synthetic report permission and replacement tests."
+  },
+  {
+   "id": "perf.capacity",
+   "category": "performance",
+   "title": "Capacity planner from the server's own measurements",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.28",
+   "note": "v1.99 tests private host snapshots and file replacement in scripts/test_output_permissions.py. No live validation of this change."
+  },
+  {
+   "id": "perf.overview",
+   "category": "performance",
+   "title": "Overview and Countries load in seconds (per-IP caches, bounded scans)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.60"
+  },
+  {
+   "id": "perf.priority",
+   "category": "performance",
+   "title": "Interactive ClickHouse queries ahead of background work",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.60"
+  },
+  {
+   "id": "perf.detector",
+   "category": "performance",
+   "title": "Detector keeps its schedule when ClickHouse queries time out",
+   "release": "current",
+   "implementation": "substantial",
+   "testing": "verified_partial",
+   "evidence": "production",
+   "readiness": "not_ready",
+   "since": "v1.63",
+   "note": "The new-destination rule was fixed in v1.63; a run can still stall behind slow queries."
+  },
+  {
+   "id": "perf.loop-recovery",
+   "category": "performance",
+   "release": "current",
+   "title": "Background loops (detector, ingest, health, SNMP, Zeek) recover from database errors",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_supervise.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.64",
+   "note": "Each background loop runs under a supervisor that restarts it with capped backoff, and error-state writes can no longer end a loop. healthz lists restarted loops. Tests simulate a locked database; recovery from a real storage stall is not yet observed."
+  },
+  {
+   "id": "perf.large",
+   "category": "performance",
+   "title": "Measured CPU/RAM sizing above 500 flows/s on target hardware",
+   "kind": "verification",
+   "release": "future",
+   "progress": "not_started",
+   "note": "Storage is calculated; CPU and RAM above that are not measured."
+  },
+  {
+   "id": "perf.scale-out",
+   "category": "performance",
+   "title": "Several collectors or ClickHouse shards for large sites",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "One collector and one ClickHouse node handle the measured load; revisit when a site needs more."
+  },
+  {
+   "id": "sec.secrets",
+   "category": "security",
+   "title": "Secrets sealed at rest (AES-256-GCM)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.26",
+   "note": "v1.90 tests decryption log privacy and truncated records. v1.91 adds synthetic checks for managed paths, atomic replacement, write failures and deletion. v1.92 tests allowed credential names, site-only deletion and replacement boundaries. v1.93 checks normalized destinations and symlink replacement. No new production validation."
+  },
+  {
+   "id": "sec.mfa",
+   "category": "security",
+   "title": "TOTP 2FA, optional or required; single use under concurrency",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.40"
+  },
+  {
+   "id": "sec.roles",
+   "category": "security",
+   "title": "Viewer, analyst and admin roles",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_web_roles.py",
+    "app/tests/test_access.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.05",
+   "note": "One admin account on the reference deployment."
+  },
+  {
+   "id": "sec.site-restrict",
+   "category": "security",
+   "title": "Per-user firewall restrictions on every page and API",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_access.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.53"
+  },
+  {
+   "id": "sec.audit",
+   "category": "security",
+   "title": "Append-only audit log",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "sec.web",
+   "note": "v1.94 adds synthetic regression tests for report intervals, incident links and search previews. v1.95 covers saved detection, wallboard and finding identifiers and search query encoding. v1.96 covers block actions and detection review output. v2.01 adds synthetic dashboard error privacy tests for filters, data queries, policy fallbacks, AI and health panels. v2.02 adds synthetic tests for inventory edits, firewall imports, interface suggestions and capacity errors. v2.03 adds synthetic tests for change comparisons, onboarding, firewall permissions and auto-response redirects. v2.08 tests login and triage return paths, including stored two-factor destinations. v2.09 tests error privacy for search and firewall actions. v2.11 checks device return paths and keeps SNMP details out of URLs. v2.12 covers incident filters, inventory fragments, cancellation and action redirects. v2.13 tests message destinations, search encoding, resolver privacy and finite hardware values. Prior validation does not cover these changes.",
+   "category": "security",
+   "title": "CSRF protection, escaping and TLS front end",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "sec.ai-privacy",
+   "category": "security",
+   "title": "AI requests pseudonymize internal addresses; preview before sending",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "sec.images",
+   "category": "security",
+   "title": "Patched third-party images",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.25"
+  },
+  {
+   "id": "sec.backup",
+   "category": "security",
+   "title": "Encrypted backup of data and secrets",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.27"
+  },
+  {
+   "id": "sec.repo",
+   "note": "Dependency submission passed on main after #62. v2.10 verifies the CI scanner wheel hashes and adds its own lock to the PyPI and OSV checks. Offline tests cover installation and audit coverage.",
+   "category": "security",
+   "title": "Secret scanning, push protection and dependency advisories",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.26"
+  },
+  {
+   "id": "sec.scanning",
+   "category": "security",
+   "title": "Static analysis, dependency, container, shell and workflow scanners in CI (CodeQL, Semgrep, Bandit, OSV-Scanner, Trivy, ShellCheck, zizmor, actionlint) with an SBOM",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "readiness": "ready",
+   "since": "v1.75",
+   "note": "First CI run on pull request #27: every scanner executed and passed (Semgrep 239 rules on 204 files, CodeQL 0 alerts, SBOM uploaded); reviewed exceptions in docs/security-scanning.md.",
+   "evidence": "ci"
+  },
+  {
+   "id": "sec.quality-audit",
+   "category": "security",
+   "title": "Weekly audit report, test coverage with floors, and a code quality ratchet (complexity, size, duplication, silent exception handlers, mypy, dead code)",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "scripts/test_quality_metrics.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.78",
+   "note": "Scripts are unit-tested and the baselines were measured locally (coverage 70.5 %, 167 complex functions, 63 mypy errors); the workflows have not yet run in CI."
+  },
+  {
+   "id": "sec.abuse-list",
+   "category": "security",
+   "title": "Abuse list: repeated blocked scanners and attackers from findings, with dated reasons, review, export and a firewall feed",
+   "kind": "feature",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_abuse.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.80",
+   "docs": "docs/abuse-list.md",
+   "note": "Unit and web tests; a dry run on a production database copy (read-only ClickHouse) listed about 10,600 addresses and held back about 1,200 in under 5 s. The OPNsense URL Table alias has not been tested against the feed yet."
+  },
+  {
+   "id": "sec.review",
+   "category": "security",
+   "title": "Independent security review",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started"
+  },
+  {
+   "id": "sec.sso",
+   "category": "security",
+   "title": "Single sign-on (OIDC)",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "int.webhook",
+   "category": "integrations",
+   "title": "Outbound webhook carrying findings and incidents as JSON",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_incidents.py"
+   ],
+   "readiness": "not_ready",
+   "note": "Delivery tested against a fake receiver; the reference deployment uses Pushover."
+  },
+  {
+   "id": "int.fleet-sites",
+   "category": "integrations",
+   "title": "Import firewalls and sites from an OPNsense fleet manager",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Avoids entering each firewall twice."
+  },
+  {
+   "id": "int.fleet-health",
+   "category": "integrations",
+   "title": "Monitoring health and findings exported to a fleet manager's view",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "int.tickets",
+   "category": "integrations",
+   "title": "Incidents create or update tickets in a ticketing / PSA system",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "The webhook channel can post incidents today; a native ticket integration is not built."
+  },
+  {
+   "id": "int.assets",
+   "category": "integrations",
+   "title": "Device identities linked to assets in an IT documentation system",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "int.api-tokens",
+   "category": "integrations",
+   "title": "Read-only API tokens for other systems",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "The HTTP API uses session sign-in today."
+  },
+  {
+   "id": "inst.manual",
+   "category": "install",
+   "title": "Documented install, upgrade, rollback, backup, restore and uninstall",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "The reference deployment was built with these steps."
+  },
+  {
+   "id": "inst.demo",
+   "category": "install",
+   "title": "Demo stack with synthetic data",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "lab",
+   "readiness": "ready",
+   "note": "v1.97 tests demo credential permissions, reuse and log privacy with temporary files. No new live validation."
+  },
+  {
+   "id": "inst.migrations",
+   "category": "install",
+   "title": "Backward-compatible schema migrations (v5 → v13 kept every row)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.50"
+  },
+  {
+   "id": "inst.versioning",
+   "category": "install",
+   "title": "Version, changelog, image tag and release tag kept consistent by tests",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "inst.installer",
+   "category": "install",
+   "title": "Installer script for a fresh host",
+   "release": "current",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "inst.restore-drill",
+   "category": "install",
+   "title": "Restore drill on a fresh VM",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "inst.images",
+   "category": "install",
+   "title": "Published release images",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready",
+   "note": "Images are built locally today."
+  },
+  {
+   "id": "ui.themes",
+   "category": "ui",
+   "title": "Light and dark mode",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ui.mobile",
+   "category": "ui",
+   "title": "Phone layout",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ui.nav",
+   "category": "ui",
+   "title": "Eight-entry navigation and multi-firewall picker",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.41"
+  },
+  {
+   "id": "ui.loading",
+   "category": "ui",
+   "title": "Loading indicators on slow panels",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.61"
+  },
+  {
+   "id": "ui.permissions",
+   "category": "ui",
+   "title": "Missing firewall privilege named on every 403",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.41"
+  },
+  {
+   "id": "ui.coverage",
+   "category": "ui",
+   "title": "Coverage page: which telemetry arrives and what each view can see",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "ui.onboarding",
+   "category": "ui",
+   "title": "Per-firewall onboarding test",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_onboarding.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.59"
+  },
+  {
+   "id": "ui.identity-labels",
+   "category": "ui",
+   "title": "Every page labels devices by identity rather than address",
+   "release": "current",
+   "implementation": "substantial",
+   "testing": "verified_partial",
+   "evidence": "production",
+   "readiness": "not_ready",
+   "since": "v1.41",
+   "note": "New pages and findings use the identity; older pages still show the address label."
+  },
+  {
+   "id": "ui.a11y",
+   "category": "ui",
+   "title": "Accessibility review (keyboard, contrast, screen readers)",
+   "kind": "verification",
+   "release": "future",
+   "progress": "not_started"
+  },
+  {
+   "id": "ui.about",
+   "category": "ui",
+   "title": "Settings → About: version, license and the Security & Code Quality practices, with links to the security policy and live checks",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_web.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.78",
+   "note": "Static text and links only; no scores or scan results. Not yet deployed."
+  },
+  {
+   "id": "test.unit",
+   "category": "testing",
+   "title": "Synthetic test suite in CI (no firewall, ClickHouse or network)",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "test.lint",
+   "category": "testing",
+   "title": "Lint and secret scan on every push and pull request",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.05"
+  },
+  {
+   "id": "test.reference",
+   "category": "testing",
+   "title": "Running on a reference deployment (OPNsense)",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "production",
+   "readiness": "ready",
+   "since": "v1.05",
+   "note": "Since 2026-10-29."
+  },
+  {
+   "id": "test.dev-status",
+   "category": "testing",
+   "title": "Development status recalculated on every push; feature commits reconciled with the roadmap",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "verified",
+   "evidence": "ci",
+   "readiness": "ready",
+   "since": "v1.63"
+  },
+  {
+   "id": "test.e2e",
+   "category": "testing",
+   "title": "Browser end-to-end tests against the demo",
+   "release": "future",
+   "implementation": "not_started",
+   "testing": "none",
+   "readiness": "not_ready"
+  },
+  {
+   "id": "test.second-vendor",
+   "category": "testing",
+   "title": "A second vendor verified on hardware",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "blocked_by": "No pfSense or FortiGate hardware available to the project."
+  },
+  {
+   "id": "test.v1",
+   "category": "testing",
+   "title": "1.0 release criteria: installer, restore drill, second vendor verified",
+   "kind": "verification",
+   "release": "current",
+   "progress": "not_started",
+   "note": "m0nitor stays pre-release until these are met."
+  }
+ ],
+ "vendors": [
+  {
+   "id": "opnsense",
+   "lab": "no",
+   "real_device": "yes",
+   "note": "Reference deployment, OPNsense 26.x: flows, logs, IDS, DNS, API inventory and blocking."
+  },
+  {
+   "id": "pfsense",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Uses the OPNsense filterlog parser; softflowd capture mode (WAN only). No hardware available to the project."
+  },
+  {
+   "id": "fortigate",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Routed NAT attribution fixture-tested. No hardware available to the project."
+  },
+  {
+   "id": "panos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "cisco_asa",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "cisco_ftd",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "cisco_ios",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "meraki",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "junos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "mikrotik",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Log lines carry no action: only a log prefix naming it counts as a block."
+  },
+  {
+   "id": "unifi",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Flow export depends on the UniFi Network version and gateway model."
+  },
+  {
+   "id": "edgeos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "vyos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "linux",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "openwrt",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "ddwrt",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "sophos",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Flow export depends on the SFOS version."
+  },
+  {
+   "id": "sonicwall",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "watchguard",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Flow export is not documented for Fireware."
+  },
+  {
+   "id": "checkpoint",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "huawei",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "aruba",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Generic flows, SNMP and syslog storage; no vendor parser."
+  },
+  {
+   "id": "omada",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Generic syslog storage; no documented flow export."
+  },
+  {
+   "id": "generic",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Any standard exporter; syslog categorized by keyword only."
+  }
+ ]
+}
