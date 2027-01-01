@@ -1,7 +1,7 @@
 """Demo screenshots (synthetic data only). Runs in the demo app's network namespace, so it can reach nothing else:
 
-  PW=$(docker exec Darpan-demo-app-1 cat /run/demo/admin_password)
-  docker run --rm --network container:Darpan-demo-app-1 -e PW="$PW" -e FANOUT_ID=3 -v "$PWD":/w -w /w \\
+  PW=$(docker exec darpan-demo-app-1 cat /run/demo/admin_password)
+  docker run --rm --network container:darpan-demo-app-1 -e PW="$PW" -e FANOUT_ID=3 -v "$PWD":/w -w /w \\
     mcr.microsoft.com/playwright/python:v1.49.1-noble sh -c "pip install -q playwright==1.49.1 && python demo/screenshots.py"
 
 Every image is a real page of the demo at 1440x900 (mobile: 390x844 @2x), written to docs/screenshots/.
